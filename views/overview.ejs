@@ -1,0 +1,86 @@
+<%- include('partials/top', { sub: empty ? 'Gambaran keuanganmu.' : `${F.num(L.tx.length)} transaksi di ${L.accounts.length} akun` }) %>
+
+<% if (empty) { %>
+  <%- include('partials/empty') %>
+<% } else { %>
+
+<section class="card headline">
+  <div class="hero">
+    <div>
+      <div class="hero-label">Saldo sekarang</div>
+      <div class="hero-value num"><%= F.rp(data.balanceNow) %></div>
+      <div class="hero-note">Akhir periode: <%= F.rp(data.balanceEnd) %></div>
+    </div>
+    <p class="finding"><%= data.finding %></p>
+  </div>
+  <div class="kpis">
+    <% for (const k of data.kpis) { %>
+      <div class="kpi">
+        <div class="kpi-label"><% if (k.tone) { %><i style="background:var(--<%= k.tone %>)"></i><% } %><%= k.label %></div>
+        <div class="kpi-value"><%= k.value %></div>
+        <div class="kpi-note"><%= k.note %></div>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <div><h2>Arus kas bulanan</h2><p class="sub">Pemasukan dan pengeluaran tiap bulan, dengan selisihnya.</p></div>
+    <div class="legend"><span><i style="background:var(--in)"></i>Pemasukan</span><span><i style="background:var(--out)"></i>Pengeluaran</span><span><i class="ln" style="background:var(--ink)"></i>Selisih</span></div>
+  </div>
+  <div class="card-body"><div class="chart" data-chart="<%= JSON.stringify({ kind: 'bars', ...data.monthly }) %>"></div></div>
+</section>
+
+<div class="grid-3-2">
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Pengeluaran per kategori</h2><p class="sub">Klik kategori untuk melihat tren dan transaksinya.</p></div>
+      <nav class="seg" aria-label="Kelompokkan">
+        <a href="?group=sub" aria-current="<%= group !== 'parent' %>">Subkategori</a>
+        <a href="?group=parent" aria-current="<%= group === 'parent' %>">Induk</a>
+      </nav>
+    </div>
+    <div class="card-body"><%- include('partials/hbars', { list: data.catOut, tone: 'out', limit: 14 }) %></div>
+  </section>
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><div><h2>Saldo dari waktu ke waktu</h2><p class="sub">Seluruh riwayat. Area terang = periode terpilih.</p></div></div>
+      <div class="card-body"><div class="chart xs" data-chart="<%= JSON.stringify({ kind: 'area', ...data.balance }) %>"></div></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><div><h2>Sumber pemasukan</h2></div></div>
+      <div class="card-body"><%- include('partials/hbars', { list: data.catIn, tone: 'in', limit: 6 }) %></div>
+    </section>
+  </div>
+</div>
+
+<section class="card">
+  <div class="card-head" style="padding-bottom:14px"><div><h2>Statistik periode</h2></div></div>
+  <%- include('partials/stats', { items: data.stats }) %>
+</section>
+
+<section class="card">
+  <div class="card-head"><div><h2>Kategori × bulan</h2><p class="sub">10 kategori pengeluaran terbesar, dalam ribu rupiah. Warna makin pekat = makin besar.</p></div></div>
+  <div class="card-body" style="padding-left:0;padding-right:0;padding-bottom:6px">
+    <div class="table-wrap">
+      <table class="heat">
+        <thead><tr><th>Kategori</th><% for (const m of data.heat.months) { %><th class="n"><%= m %></th><% } %><th class="n">Total</th></tr></thead>
+        <tbody>
+          <% for (const r of data.heat.rows) { %>
+            <tr>
+              <td style="white-space:nowrap"><a href="/categories/<%= r.id %>" style="text-decoration:none"><%= r.name %></a></td>
+              <% for (const c of r.cells) { %>
+                <td class="n" data-tip="<%= c.tip %>" style="<%= c.v ? `background:color-mix(in srgb, var(--out) ${(c.k * 48 + 6).toFixed(0)}%, transparent)` : '' %>"><%= c.v ? F.num(c.v / 1e3) : '' %><% if (!c.v) { %><span class="dotsep">·</span><% } %></td>
+              <% } %>
+              <td class="n"><b><%= F.num(r.total / 1e3) %></b></td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<%- include('partials/bottom') %>

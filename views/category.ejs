@@ -1,0 +1,31 @@
+<%- include('partials/top', { crumbs: `<a href="/categories">Kategori</a>${parent ? ` / <a href="/categories/${parent.id}">${F.esc(parent.name)}</a>` : ''}`, sub: `${d.ie ? 'Pemasukan' : 'Pengeluaran'}${d.isParent ? ' · kategori induk' : ''} · ${F.periodLabel(P.months)}` }) %>
+
+<section class="card">
+  <div class="card-head" style="padding-bottom:14px"><div><h2>Periode ini</h2></div>
+    <a class="btn sm" href="/transactions?cat=<%= cat.id %>&type=<%= cat.type %>">Lihat semua transaksinya <%- icon('arrow') %></a>
+  </div>
+  <%- include('partials/stats', { items: d.stats }) %>
+</section>
+
+<section class="card">
+  <div class="card-head"><div><h2>Per bulan, seluruh riwayat</h2><p class="sub">Batang abu-abu ada di luar periode terpilih.</p></div></div>
+  <div class="card-body"><div class="chart sm" data-chart="<%= JSON.stringify({ kind: 'bars', ...d.chart }) %>"></div></div>
+</section>
+
+<div class="<%= d.isParent && d.children.length > 1 ? 'grid-3-2' : '' %>">
+  <section class="card">
+    <div class="card-head"><div><h2>Transaksi terbesar di periode</h2></div></div>
+    <div style="padding:8px 0">
+      <% for (const t of d.top) { %><%- include('partials/txrow', { t, showDate: true, multiAcc: L.accounts.length > 1 }) %><% } %>
+      <% if (!d.top.length) { %><p class="note" style="padding:8px 22px 12px">Tidak ada transaksi di periode ini.</p><% } %>
+    </div>
+  </section>
+  <% if (d.isParent && d.children.length > 1) { %>
+  <section class="card">
+    <div class="card-head"><div><h2>Rincian</h2></div></div>
+    <div class="card-body"><%- include('partials/hbars', { list: d.children, tone: d.ie ? 'in' : 'out' }) %></div>
+  </section>
+  <% } %>
+</div>
+
+<%- include('partials/bottom') %>

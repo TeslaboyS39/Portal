@@ -1,41 +1,19 @@
-[
-    {
-        "categoryName": "Groceries"
-    },
-    {
-        "categoryName": "Entertainment"
-    },
-    {
-        "categoryName": "Healthcare"
-    },
-    {
-        "categoryName": "Transportation"
-    },
-    {
-        "categoryName": "Utilities"
-    },
-    {
-        "categoryName": "Education"
-    },
-    {
-        "categoryName": "Travel"
-    },
-    {
-        "categoryName": "Shopping"
-    },
-    {
-        "categoryName": "Dining"
-    },
-    {
-        "categoryName": "Investment"
-    },
-    {
-        "categoryName": "Family"
-    },
-    {
-        "categoryName": "Income"
-    },
-    {
-        "categoryName": "Misc."
-    }
-]
+{
+  "expense": {
+    "Makan & Minum": ["Belanja dapur", "Makan di luar", "Kopi & jajan"],
+    "Transportasi": ["Bensin", "Ojek & taksi online", "Parkir & tol"],
+    "Tempat tinggal": ["Sewa", "Listrik", "Air", "Internet"],
+    "Kesehatan": ["Obat", "Dokter"],
+    "Hiburan": ["Langganan", "Nonton & acara"],
+    "Belanja": ["Pakaian", "Rumah tangga", "Elektronik"],
+    "Pendidikan": ["Kursus", "Buku"],
+    "Keluarga": ["Kiriman orang tua", "Hadiah"],
+    "Lainnya": []
+  },
+  "income": {
+    "Gaji": [],
+    "Freelance": [],
+    "Investasi": ["Dividen", "Bunga"],
+    "Lainnya": []
+  }
+}

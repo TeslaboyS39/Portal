@@ -1,23 +1,27 @@
 {
   "name": "portal",
   "version": "1.0.0",
-  "description": "Private Financial(Cash Flow) Management Monolitic Website",
-  "main": "index.js",
+  "description": "Personal finance (cash flow) web app: Express, EJS, PostgreSQL, Sequelize",
+  "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node app.js",
+    "dev": "node --watch app.js",
+    "db:setup": "sequelize-cli db:create && sequelize-cli db:migrate && sequelize-cli db:seed:all",
+    "db:reset": "sequelize-cli db:migrate:undo:all && sequelize-cli db:migrate && sequelize-cli db:seed:all"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "bcrypt": "^5.1.0",
-    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.6.1",
     "ejs": "^3.1.9",
     "express": "^4.18.2",
     "express-session": "^1.17.3",
     "nodemailer": "^6.9.4",
     "pg": "^8.11.2",
-    "sequelize": "^6.32.1"
+    "sequelize": "^6.32.1",
+    "sql.js": "^1.13.0"
   },
   "devDependencies": {
     "sequelize-cli": "^6.6.1"

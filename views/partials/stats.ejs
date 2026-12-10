@@ -1,0 +1,5 @@
+<div class="stats-wrap"><div class="stats">
+  <% for (const s of items) { %>
+    <div class="stat"><span class="stat-label"><%= s.label %></span><b class="stat-value" title="<%= s.value %>"><%= s.value %></b><span class="stat-note" title="<%= s.note %>"><%= s.note || ' ' %></span></div>
+  <% } %>
+</div></div>

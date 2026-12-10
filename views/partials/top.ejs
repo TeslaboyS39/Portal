@@ -1,0 +1,42 @@
+<%- include('head') %>
+<body>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="/"><span class="brand-mark"><%- icon('mark') %></span><span class="brand-name">Portal</span></a>
+    <nav class="nav" aria-label="Menu utama">
+      <% const items = [['overview', '/', 'Ringkasan'], ['analytics', '/analytics', 'Analitik'], ['transactions', '/transactions', 'Transaksi'], ['categories', '/categories', 'Kategori'], ['accounts', '/accounts', 'Akun']]; %>
+      <% for (const [key, href, label] of items) { %>
+        <a href="<%= href %>" <%- active === key ? 'aria-current="page"' : '' %>><%- icon(key) %><span><%= label %></span></a>
+      <% } %>
+      <div class="nav-label">Data</div>
+      <a href="/import" <%- active === 'import' ? 'aria-current="page"' : '' %>><%- icon('import') %><span>Impor</span></a>
+      <a href="/transactions/export.csv"><%- icon('download') %><span>Ekspor CSV</span></a>
+      <% if (user.role === 'admin') { %>
+        <div class="nav-label">Admin</div>
+        <a href="/admin" <%- active === 'admin' ? 'aria-current="page"' : '' %>><%- icon('admin') %><span>Pengguna</span></a>
+      <% } %>
+    </nav>
+    <div class="side-foot">
+      <a class="who" href="/profile" style="text-decoration:none" <%- active === 'profile' ? 'aria-current="page"' : '' %>>
+        <span class="avatar"><%= user.displayName.slice(0, 1).toUpperCase() %></span>
+        <span class="who-text"><b><%= user.displayName %></b><span><%= user.email %></span></span>
+      </a>
+      <form method="post" action="/logout"><button class="ghost" type="submit"><%- icon('logout') %><span>Keluar</span></button></form>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <div>
+        <% if (locals.crumbs) { %><div class="crumbs"><%- crumbs %></div><% } %>
+        <h1><%= title %></h1>
+        <% if (locals.sub) { %><p class="sub"><%= sub %></p><% } %>
+      </div>
+      <div class="top-actions">
+        <% if (locals.dialog && dialog.accounts.length) { %>
+          <button class="primary" type="button" data-new-tx title="Pintasan: N"><%- icon('plus') %>Transaksi <kbd>N</kbd></button>
+        <% } %>
+      </div>
+    </header>
+    <% if (locals.P && P.months.length && !locals.noPeriod) { %><%- include('period') %><% } %>
+    <main class="content">

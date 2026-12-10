@@ -1,0 +1,77 @@
+<%- include('partials/top', { sub: 'Pindahkan seluruh riwayat dari aplikasi Fast Budget di HP.', noPeriod: true }) %>
+
+<div class="grid-3-2">
+  <section class="card">
+    <div class="card-head"><div><h2>Impor backup Fast Budget</h2><p class="sub">File .bak dibaca di server ini saja dan tidak dikirim ke mana pun.</p></div></div>
+    <div class="card-body stack" style="gap:14px">
+      <label class="drop" id="drop" for="bak">
+        <%- icon('upload') %>
+        <b>Pilih file .bak atau seret ke sini</b>
+        <span class="note" id="drop-name">Belum ada file dipilih</span>
+        <input type="file" id="bak" accept=".bak,.db,.sqlite,application/octet-stream" class="hide">
+      </label>
+      <% if (L.tx.length) { %>
+        <p class="alert">Impor akan <b>mengganti</b> semua akun, kategori, dan <%= F.num(L.tx.length) %> transaksi yang sudah ada di Portal dengan isi backup.</p>
+      <% } %>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button type="button" class="primary" id="import-go" disabled><%- icon('import') %>Impor sekarang</button>
+        <span class="note" id="import-status" role="status"></span>
+      </div>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h2>Cara mengambil backup</h2></div></div>
+    <div class="card-body">
+      <ol class="steps">
+        <li>Di Fast Budget: <b>Pengaturan → Backup</b>, lalu simpan backup.</li>
+        <li>Salin file <b>.bak</b>-nya ke laptop (Google Drive, kabel, atau kirim ke diri sendiri).</li>
+        <li>Pilih file itu di sini dan klik <b>Impor sekarang</b>.</li>
+      </ol>
+      <p class="note" style="margin-top:14px">Kategori induk dan subkategori ikut terbawa. Saldo awal tiap akun diambil dari backup, jadi saldo di Portal sama dengan di HP.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const input = document.getElementById('bak'), drop = document.getElementById('drop');
+  const go = document.getElementById('import-go'), status = document.getElementById('import-status');
+  const replacing = <%= L.tx.length ? 'true' : 'false' %>;
+  let file = null;
+  const pick = (f) => { file = f; document.getElementById('drop-name').textContent = f ? `${f.name} · ${(f.size / 1024).toFixed(0)} KB` : 'Belum ada file dipilih'; go.disabled = !f; status.textContent = ''; };
+  input.addEventListener('change', () => pick(input.files[0]));
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => { const f = e.dataTransfer?.files?.[0]; if (f) pick(f); });
+
+  async function run() {
+    go.disabled = true;
+    status.textContent = 'Mengimpor…';
+    try {
+      const res = await fetch('/import', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: await file.arrayBuffer() });
+      const json = await res.json().catch(() => ({ error: 'Server tidak memberi jawaban yang bisa dibaca.' }));
+      if (!res.ok) throw new Error(json.error || 'Gagal mengimpor.');
+      const r = json.result;
+      status.textContent = `Selesai: ${r.transactions.toLocaleString('id-ID')} transaksi, ${r.categories} kategori, ${r.accounts} akun. Membuka ringkasan…`;
+      setTimeout(() => { location.href = '/'; }, 1200);
+    } catch (e) {
+      status.textContent = e.message;
+      status.classList.add('out');
+      go.disabled = false;
+    }
+  }
+  go.addEventListener('click', () => {
+    if (!file) return;
+    if (!replacing) return run();
+    const ask = document.getElementById('dlg-confirm');
+    document.getElementById('confirm-title').textContent = 'Ganti semua data?';
+    document.getElementById('confirm-text').textContent = 'Akun, kategori, dan transaksi yang ada sekarang akan diganti isi backup. Ini tidak bisa dibatalkan.';
+    document.getElementById('confirm-ok').textContent = 'Ganti dan impor';
+    ask.returnValue = '';
+    ask.onclose = () => { if (ask.returnValue === 'ok') run(); };
+    ask.showModal();
+  });
+})();
+</script>
+
+<%- include('partials/bottom') %>

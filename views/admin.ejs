@@ -1,0 +1,22 @@
+<%- include('partials/top', { sub: `${users.length} pengguna terdaftar` }) %>
+
+<section class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Pengguna</th><th>Peran</th><th class="n">Transaksi</th><th class="n">Transaksi terakhir</th><th class="n">Bergabung</th></tr></thead>
+      <tbody>
+        <% for (const u of users) { %>
+          <tr>
+            <td><b><%= u.name || u.email.split('@')[0] %></b><div class="small mute"><%= u.email %></div></td>
+            <td><span class="pill"><%= u.role === 'admin' ? 'Admin' : 'Pengguna' %></span></td>
+            <td class="n"><%= F.num(Number(u.txCount)) %></td>
+            <td class="n"><%= u.lastTx ? F.dateShort(new Date(u.lastTx)) : '—' %></td>
+            <td class="n"><%= F.dateShort(new Date(u.createdAt)) %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<%- include('partials/bottom') %>

@@ -1,0 +1,9 @@
+<% const initials = t.c.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '·'; %>
+<button type="button" class="tx <%= t.ie ? 'income' : '' %>" data-tx="<%= JSON.stringify({ id: t.id, type: t.ie ? 'income' : 'expense', v: t.v, cid: t.cid, aid: t.aid, date: F.localInput(t.dt), n: t.n, w: t.w }) %>">
+  <span class="tx-icon" aria-hidden="true"><%= initials %></span>
+  <span class="tx-main">
+    <span class="tx-title"><%= t.n || t.c %></span>
+    <span class="tx-meta"><%= t.n ? t.c : (t.p !== t.c ? t.p : (t.ie ? 'Pemasukan' : 'Pengeluaran')) %><% if (t.w) { %> · <%= t.w %><% } %><% if (locals.showDate) { %> · <%= F.dateShort(t.dt) %><% } else { %> · <%= F.time(t.dt) %><% } %><% if (locals.multiAcc) { %> · <%= t.a %><% } %></span>
+  </span>
+  <span class="tx-amt"><%= t.ie ? '+' : F.MINUS %><%= F.num(t.v) %></span>
+</button>

@@ -1,0 +1,19 @@
+<%- include('../partials/head') %>
+<body>
+<div class="auth">
+  <%- include('../partials/auth-aside') %>
+  <main class="auth-panel">
+    <div class="auth-card">
+      <div><h1>Buat akun</h1><p class="mute" style="margin-top:6px">Sudah punya akun? <a href="/login">Masuk</a></p></div>
+      <form method="post" action="/register">
+        <% if (error) { %><p class="alert" role="alert"><%= error %></p><% } %>
+        <label class="field">Nama<input name="name" value="<%= form.name || '' %>" maxlength="80" autocomplete="name" autofocus></label>
+        <label class="field">Email<input name="email" type="email" value="<%= form.email || '' %>" required autocomplete="email"></label>
+        <label class="field">Password <span class="field-hint">Minimal 6 karakter</span><input name="password" type="password" required minlength="6" autocomplete="new-password"></label>
+        <button class="primary" type="submit">Daftar</button>
+      </form>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<%- include('partials/top', { sub: 'Saldo dihitung dari saldo awal ditambah semua transaksi di akun itu.' }) %>
+
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+  <p class="mute">Total saldo <b class="num" style="color:var(--ink)"><%= F.rp(L.balance) %></b> di <%= accounts.length %> akun</p>
+  <button type="button" data-open="#dlg-acc" data-fill="<%= JSON.stringify({ action: '/accounts', title: 'Akun baru', name: '', accountNumber: '', initialBalance: '', delHidden: true }) %>"><%- icon('plus') %>Akun baru</button>
+</div>
+
+<div class="accounts">
+  <% for (const a of accounts) { %>
+    <section class="card acct">
+      <div class="acct-head">
+        <div><div class="acct-name"><%= a.name %></div><div class="acct-no"><%= a.accountNumber || 'Tanpa nomor rekening' %></div></div>
+        <button type="button" class="ghost sm" aria-label="Ubah <%= a.name %>" data-open="#dlg-acc" data-fill="<%= JSON.stringify({ action: `/accounts/${a.id}`, delAction: `/accounts/${a.id}/delete`, id: a.id, title: `Ubah ${a.name}`, name: a.name, accountNumber: a.accountNumber || '', initialBalance: F.num(a.initialBalance), delHidden: accounts.length < 2, count: a.n }) %>"><%- icon('edit') %></button>
+      </div>
+      <div>
+        <div class="stat-label">Saldo</div>
+        <div class="acct-bal <%= a.balance < 0 ? 'out' : '' %>"><%= F.rp(a.balance) %></div>
+      </div>
+      <div class="acct-rows">
+        <div><span>Masuk · <%= F.periodLabel(P.months) %></span><b class="in"><%= F.short(a.i) %></b></div>
+        <div><span>Keluar · <%= F.periodLabel(P.months) %></span><b><%= F.short(a.o) %></b></div>
+        <div><span>Saldo awal</span><b><%= F.rp(a.initialBalance) %></b></div>
+        <div><span>Transaksi</span><b><%= F.num(a.n) %></b></div>
+      </div>
+      <a class="small" href="/transactions?acc=<%= a.id %>&preset=all" style="color:var(--mute)">Lihat transaksi akun ini →</a>
+    </section>
+  <% } %>
+</div>
+
+<dialog id="dlg-acc" aria-labelledby="acc-title">
+  <form method="post" data-field="action">
+    <div class="dlg-head"><h2 id="acc-title" data-field="title">Akun</h2></div>
+    <div class="dlg-body">
+      <label class="field">Nama akun<input name="name" data-field="name" required maxlength="80" placeholder="Misalnya BCA, Dompet, GoPay" autocomplete="off"></label>
+      <div class="row-2">
+        <label class="field">No. rekening <span class="field-hint">Opsional</span><input name="accountNumber" data-field="accountNumber" maxlength="40" autocomplete="off"></label>
+        <label class="field">Saldo awal<input name="initialBalance" data-field="initialBalance" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+      </div>
+    </div>
+    <div class="dlg-foot" style="justify-content:flex-end"><button type="button" data-close>Batal</button><button class="primary" type="submit">Simpan</button></div>
+  </form>
+  <form method="post" data-field="delAction" class="dlg-body danger-zone" id="acc-del-zone">
+    <p class="note" id="acc-del-info"></p>
+    <label class="field" id="acc-move-wrap">Pindahkan transaksinya ke
+      <select name="moveTo" id="acc-move"><% for (const a of accounts) { %><option value="<%= a.id %>"><%= a.name %></option><% } %></select>
+    </label>
+    <div><button type="submit" class="danger sm" data-confirm="Hapus akun ini?&#10;Transaksinya dipindahkan ke akun yang kamu pilih.">Hapus akun</button></div>
+  </form>
+</dialog>
+<script>
+  document.getElementById('dlg-acc').addEventListener('filled', (e) => {
+    const v = e.detail;
+    document.getElementById('acc-del-zone').hidden = !!v.delHidden;
+    if (v.delHidden) return;
+    const move = document.getElementById('acc-move');
+    let first = null;
+    for (const o of move.options) { o.hidden = o.disabled = +o.value === v.id; if (!o.hidden && !first) first = o; }
+    if (first) move.value = first.value;
+    document.getElementById('acc-move-wrap').hidden = !v.count;
+    move.disabled = !v.count;
+    document.getElementById('acc-del-info').textContent = v.count ? `Dipakai ${v.count} transaksi. Transaksinya akan dipindahkan ke akun yang kamu pilih.` : 'Akun ini belum punya transaksi.';
+  });
+</script>
+
+<%- include('partials/bottom') %>

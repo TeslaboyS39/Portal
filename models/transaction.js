@@ -1,43 +1,41 @@
 'use strict';
-const { formatRupiah } = require('../helpers/amountFormatter');
-const { formatDate } = require('../helpers/dateFormatter');
+const { Model } = require('sequelize');
 
-const {
-  Model
-} = require('sequelize');
 module.exports = (sequelize, DataTypes) => {
   class Transaction extends Model {
-    /**
-     * Helper method for defining associations.
-     * This method is not a part of Sequelize lifecycle.
-     * The `models/index` file will call this method automatically.
-     */
-
-    formattedAmount() {
-      return formatRupiah(this.amount);
-    }
-
-    formattedDate() {
-      return formatDate(this.transactionDate);
-    }
-
     static associate(models) {
-      // define association here
-      Transaction.belongsTo(models.User)
-      Transaction.belongsTo(models.Category)
+      Transaction.belongsTo(models.User);
+      Transaction.belongsTo(models.Account);
+      Transaction.belongsTo(models.Category);
     }
   }
+
   Transaction.init({
-    transactionName: DataTypes.STRING,
-    transactionDate: DataTypes.DATE,
-    amount: DataTypes.INTEGER,
-    description: DataTypes.TEXT,
-    transactionType: DataTypes.STRING,
-    UserId: DataTypes.INTEGER,
-    CategoryId: DataTypes.INTEGER
+    UserId: { type: DataTypes.INTEGER, allowNull: false },
+    AccountId: { type: DataTypes.INTEGER, allowNull: false },
+    CategoryId: { type: DataTypes.INTEGER, allowNull: false },
+    type: {
+      type: DataTypes.STRING(7),
+      allowNull: false,
+      validate: { isIn: { args: [['income', 'expense']], msg: 'Jenis transaksi tidak valid' } },
+    },
+    amount: {
+      type: DataTypes.DECIMAL(15, 2),
+      allowNull: false,
+      validate: { min: { args: [0.01], msg: 'Nominal harus lebih dari 0' } },
+      get() { return Number(this.getDataValue('amount')); },
+    },
+    date: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      validate: { isDate: { msg: 'Tanggal tidak valid' } },
+    },
+    note: DataTypes.TEXT,
+    counterparty: DataTypes.STRING,
   }, {
     sequelize,
     modelName: 'Transaction',
   });
+
   return Transaction;
 };

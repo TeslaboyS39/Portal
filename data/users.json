@@ -1,17 +1,5 @@
 [
-    {
-        "email": "admin1@gmail.com",
-        "password": "abc123",
-        "role": "admin"
-    },
-    {
-        "email": "admin2@gmail.com",
-        "password": "abc123",
-        "role": "admin"
-    },
-    {
-        "email": "userDemo@gmail.com",
-        "password": "abc123",
-        "role": "user"
-    }
+    { "email": "admin1@gmail.com", "password": "abc123", "name": "Admin Satu", "role": "admin" },
+    { "email": "admin2@gmail.com", "password": "abc123", "name": "Admin Dua", "role": "admin" },
+    { "email": "userDemo@gmail.com", "password": "abc123", "name": "Demo", "role": "user" }
 ]

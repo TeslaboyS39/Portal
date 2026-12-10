@@ -1,0 +1,41 @@
+const { pageContext } = require('./context');
+const A = require('../services/analytics');
+
+class DashboardController {
+  static async overview(req, res, next) {
+    try {
+      const ctx = await pageContext(req);
+      const empty = !ctx.L.tx.length;
+      res.render('overview', {
+        title: 'Ringkasan',
+        active: 'overview',
+        ...ctx,
+        empty,
+        data: empty ? null : A.overview(ctx.L, ctx.P, ctx.group),
+      });
+    } catch (e) {
+      next(e);
+    }
+  }
+
+  static async analytics(req, res, next) {
+    try {
+      const ctx = await pageContext(req);
+      if (req.query.noBig !== undefined) req.session.noBig = req.query.noBig === '1';
+      const noBig = !!req.session.noBig;
+      const empty = !ctx.L.tx.length;
+      res.render('analytics', {
+        title: 'Analitik',
+        active: 'analytics',
+        ...ctx,
+        empty,
+        noBig,
+        data: empty ? null : A.analytics(ctx.L, ctx.P, ctx.group, { noBig }),
+      });
+    } catch (e) {
+      next(e);
+    }
+  }
+}
+
+module.exports = DashboardController;
