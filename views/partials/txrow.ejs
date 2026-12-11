@@ -1,9 +1,9 @@
-<% const initials = t.c.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '·'; %>
-<button type="button" class="tx <%= t.ie ? 'income' : '' %>" data-tx="<%= JSON.stringify({ id: t.id, type: t.ie ? 'income' : 'expense', v: t.v, cid: t.cid, aid: t.aid, date: F.localInput(t.dt), n: t.n, w: t.w }) %>">
+<% const initials = tx.c.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '·'; %>
+<button type="button" class="tx <%= tx.ie ? 'income' : '' %>" data-tx="<%= JSON.stringify({ id: tx.id, type: tx.ie ? 'income' : 'expense', v: tx.v, cid: tx.cid, aid: tx.aid, date: F.localInput(tx.dt), n: tx.n, w: tx.w }) %>">
   <span class="tx-icon" aria-hidden="true"><%= initials %></span>
   <span class="tx-main">
-    <span class="tx-title"><%= t.n || t.c %></span>
-    <span class="tx-meta"><%= t.n ? t.c : (t.p !== t.c ? t.p : (t.ie ? 'Pemasukan' : 'Pengeluaran')) %><% if (t.w) { %> · <%= t.w %><% } %><% if (locals.showDate) { %> · <%= F.dateShort(t.dt) %><% } else { %> · <%= F.time(t.dt) %><% } %><% if (locals.multiAcc) { %> · <%= t.a %><% } %></span>
+    <span class="tx-title"><%= tx.n || tx.c %></span>
+    <span class="tx-meta"><%= tx.n ? tx.c : (tx.p !== tx.c ? tx.p : t(tx.ie ? 'common.income' : 'common.expense')) %><% if (tx.w) { %> · <%= tx.w %><% } %><% if (locals.showDate) { %> · <%= F.dateShort(tx.dt) %><% } else { %> · <%= F.time(tx.dt) %><% } %><% if (locals.multiAcc) { %> · <%= tx.a %><% } %></span>
   </span>
-  <span class="tx-amt"><%= t.ie ? '+' : F.MINUS %><%= F.num(t.v) %></span>
+  <span class="tx-amt"><%= tx.ie ? '+' : F.MINUS %><%= F.num(tx.v) %></span>
 </button>

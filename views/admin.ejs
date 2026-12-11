@@ -1,14 +1,14 @@
-<%- include('partials/top', { sub: `${users.length} pengguna terdaftar` }) %>
+<%- include('partials/top', { sub: t('admin.sub', { n: users.length }) }) %>
 
 <section class="card">
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Pengguna</th><th>Peran</th><th class="n">Transaksi</th><th class="n">Transaksi terakhir</th><th class="n">Bergabung</th></tr></thead>
+      <thead><tr><th><%= t('admin.user') %></th><th><%= t('admin.role') %></th><th class="n"><%= t('acc.txs') %></th><th class="n"><%= t('admin.lastTx') %></th><th class="n"><%= t('admin.joined') %></th></tr></thead>
       <tbody>
         <% for (const u of users) { %>
           <tr>
             <td><b><%= u.name || u.email.split('@')[0] %></b><div class="small mute"><%= u.email %></div></td>
-            <td><span class="pill"><%= u.role === 'admin' ? 'Admin' : 'Pengguna' %></span></td>
+            <td><span class="pill"><%= t(u.role === 'admin' ? 'admin.roleAdmin' : 'admin.roleUser') %></span></td>
             <td class="n"><%= F.num(Number(u.txCount)) %></td>
             <td class="n"><%= u.lastTx ? F.dateShort(new Date(u.lastTx)) : '—' %></td>
             <td class="n"><%= F.dateShort(new Date(u.createdAt)) %></td>

@@ -1,34 +1,42 @@
-<%- include('partials/top', { sub: 'Data akun dan keamanan.', noPeriod: true }) %>
+<%- include('partials/top', { sub: t('pr.sub'), noPeriod: true }) %>
 
 <div class="grid-2">
   <section class="card">
-    <div class="card-head"><div><h2>Profil</h2></div></div>
+    <div class="card-head"><div><h2><%= t('pr.profile') %></h2></div></div>
     <form class="card-body stack" style="gap:14px" method="post" action="/profile">
-      <label class="field">Nama<input name="name" value="<%= user.name || '' %>" maxlength="80" autocomplete="name"></label>
-      <label class="field">Email<input name="email" type="email" value="<%= user.email %>" required autocomplete="email"></label>
-      <div><button class="primary" type="submit">Simpan profil</button></div>
+      <label class="field"><%= t('pr.name') %><input name="name" value="<%= user.name || '' %>" maxlength="80" autocomplete="name"></label>
+      <label class="field"><%= t('pr.email') %><input name="email" type="email" value="<%= user.email %>" required autocomplete="email"></label>
+      <div><button class="primary" type="submit"><%= t('pr.save') %></button></div>
     </form>
   </section>
   <section class="card">
-    <div class="card-head"><div><h2>Ganti password</h2></div></div>
+    <div class="card-head"><div><h2><%= t('pr.pw') %></h2></div></div>
     <form class="card-body stack" style="gap:14px" method="post" action="/profile/password">
-      <label class="field">Password sekarang<input name="current" type="password" required autocomplete="current-password"></label>
+      <label class="field"><%= t('pr.current') %><input name="current" type="password" required autocomplete="current-password"></label>
       <div class="row-2">
-        <label class="field">Password baru<input name="next" type="password" required minlength="6" autocomplete="new-password"></label>
-        <label class="field">Ulangi password baru<input name="confirm" type="password" required minlength="6" autocomplete="new-password"></label>
+        <label class="field"><%= t('pr.new') %><input name="next" type="password" required minlength="6" autocomplete="new-password"></label>
+        <label class="field"><%= t('pr.repeat') %><input name="confirm" type="password" required minlength="6" autocomplete="new-password"></label>
       </div>
-      <div><button class="primary" type="submit">Ganti password</button></div>
+      <div><button class="primary" type="submit"><%= t('pr.change') %></button></div>
     </form>
   </section>
 </div>
 
 <section class="card">
-  <div class="card-head" style="padding-bottom:14px"><div><h2>Ringkas</h2></div></div>
+  <div class="card-head"><div><h2><%= t('prefs.title') %></h2><p class="sub"><%= t('prefs.sub') %></p></div></div>
+  <div class="card-body pref-rows">
+    <div><span><%= t('prefs.theme') %></span><%- include('partials/prefs', { cls: 'only-theme' }) %></div>
+    <div><span><%= t('prefs.language') %></span><%- include('partials/prefs', { cls: 'only-lang' }) %></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head" style="padding-bottom:14px"><div><h2><%= t('pr.summary') %></h2></div></div>
   <%- include('partials/stats', { items: [
-    { label: 'Anggota sejak', value: F.dateShort(new Date(user.createdAt)), note: '' },
-    { label: 'Transaksi', value: F.num(L.tx.length), note: L.tx.length ? `${F.dateShort(L.tx[0].dt)} – ${F.dateShort(L.tx.at(-1).dt)}` : '' },
-    { label: 'Akun', value: String(L.accounts.length), note: '' },
-    { label: 'Kategori', value: String(L.categories.length), note: '' },
+    { label: t('pr.since'), value: F.dateShort(new Date(user.createdAt)), note: '' },
+    { label: t('acc.txs'), value: F.num(L.tx.length), note: L.tx.length ? `${F.dateShort(L.tx[0].dt)} – ${F.dateShort(L.tx.at(-1).dt)}` : '' },
+    { label: t('nav.accounts'), value: String(L.accounts.length), note: '' },
+    { label: t('nav.categories'), value: String(L.categories.length), note: '' },
   ] }) %>
 </section>
 

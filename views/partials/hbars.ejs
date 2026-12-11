@@ -1,7 +1,7 @@
-<% if (!list.length) { %><p class="note">Tidak ada data di periode ini.</p><% } else { %>
+<% if (!list.length) { %><p class="note"><%= t('hbars.none') %></p><% } else { %>
 <div class="hbars">
   <% for (const e of list.slice(0, locals.limit || 12)) { %>
-    <a class="hbar <%= tone %>" href="/categories/<%= e.id %>" data-tip="<%= e.name %>&#10;<%= F.rp(e.v) %> · <%= e.n %> transaksi&#10;<%= F.pct(e.share, 1) %> dari total">
+    <a class="hbar <%= tone %>" href="/categories/<%= e.id %>" data-tip="<%= e.name %>&#10;<%= F.rp(e.v) %> · <%= t('common.txCount', { n: e.n }) %>&#10;<%= t('hbars.share', { pct: F.pct(e.share, 1) }) %>">
       <span class="hbar-name"><%= e.name %></span>
       <span class="hbar-track"><span class="hbar-fill" style="width:<%= e.w.toFixed(1) %>%"></span></span>
       <span class="hbar-val"><%= F.short(e.v) %></span>
@@ -9,5 +9,5 @@
     </a>
   <% } %>
 </div>
-<% if (list.length > (locals.limit || 12)) { %><p class="note" style="margin-top:8px">+<%= list.length - (locals.limit || 12) %> kategori lain</p><% } %>
+<% if (list.length > (locals.limit || 12)) { %><p class="note" style="margin-top:8px"><%= t('hbars.more', { n: list.length - (locals.limit || 12) }) %></p><% } %>
 <% } %>

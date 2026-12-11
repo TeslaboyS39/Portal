@@ -32,9 +32,9 @@ async function pageContext(req) {
  * Message to show the user for an error raised while handling a form, or
  * null when it is a real failure that should reach the error page.
  */
-function formErrorMessage(e) {
+function formErrorMessage(e, t) {
   if (e.name === 'Error') return e.message;
-  if (e.name === 'SequelizeValidationError' || e.name === 'SequelizeUniqueConstraintError') return e.errors.map((x) => x.message).join('. ');
+  if (e.name === 'SequelizeValidationError' || e.name === 'SequelizeUniqueConstraintError') return e.errors.map((x) => t(x.message)).join('. ');
   return null;
 }
 

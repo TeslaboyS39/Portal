@@ -1,10 +1,10 @@
 <section class="card">
   <div class="empty">
-    <h2>Belum ada transaksi</h2>
-    <p>Impor backup Fast Budget (.bak) untuk memindahkan seluruh riwayatmu, atau mulai mencatat dari sekarang.</p>
+    <h2><%= t('empty.title') %></h2>
+    <p><%= t('empty.text') %></p>
     <div class="actions">
-      <a class="btn primary" href="/import"><%- icon('import') %>Impor backup</a>
-      <% if (dialog && dialog.accounts.length) { %><button type="button" data-new-tx><%- icon('plus') %>Catat transaksi</button><% } else { %><a class="btn" href="/accounts">Buat akun dulu</a><% } %>
+      <a class="btn primary" href="/import"><%- icon('import') %><%= t('empty.import') %></a>
+      <% if (dialog && dialog.accounts.length) { %><button type="button" data-new-tx><%- icon('plus') %><%= t('empty.record') %></button><% } else { %><a class="btn" href="/accounts"><%= t('empty.needAccount') %></a><% } %>
     </div>
   </div>
 </section>

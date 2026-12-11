@@ -17,18 +17,18 @@ module.exports = (sequelize, DataTypes) => {
     type: {
       type: DataTypes.STRING(7),
       allowNull: false,
-      validate: { isIn: { args: [['income', 'expense']], msg: 'Jenis transaksi tidak valid' } },
+      validate: { isIn: { args: [['income', 'expense']], msg: 'val.txType' } },
     },
     amount: {
       type: DataTypes.DECIMAL(15, 2),
       allowNull: false,
-      validate: { min: { args: [0.01], msg: 'Nominal harus lebih dari 0' } },
+      validate: { min: { args: [0.01], msg: 'val.amount' } },
       get() { return Number(this.getDataValue('amount')); },
     },
     date: {
       type: DataTypes.DATE,
       allowNull: false,
-      validate: { isDate: { msg: 'Tanggal tidak valid' } },
+      validate: { isDate: { msg: 'val.date' } },
     },
     note: DataTypes.TEXT,
     counterparty: DataTypes.STRING,

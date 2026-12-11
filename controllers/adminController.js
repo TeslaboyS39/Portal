@@ -12,7 +12,7 @@ class AdminController {
         order: [['id', 'ASC']],
         raw: true,
       });
-      res.render('admin', { title: 'Pengguna', active: 'admin', users, P: null, dialog: null });
+      res.render('admin', { title: req.t('nav.users'), active: 'admin', users, P: null, dialog: null });
     } catch (e) {
       next(e);
     }

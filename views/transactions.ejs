@@ -1,57 +1,57 @@
-<%- include('partials/top', { sub: 'Klik transaksi untuk mengubah, menduplikat, atau menghapusnya.', keepQuery: { q: f.q, type: f.type, cat: f.cat, acc: f.acc, sort: f.sort !== 'd' ? f.sort : '' } }) %>
+<%- include('partials/top', { sub: t('txs.sub'), keepQuery: { q: f.q, type: f.type, cat: f.cat, acc: f.acc, sort: f.sort !== 'd' ? f.sort : '' } }) %>
 
 <% const multiAcc = L.accounts.length > 1; %>
 <section class="card">
   <form class="filters" method="get" data-autosubmit>
-    <input type="search" name="q" value="<%= f.q %>" placeholder="Cari catatan, kategori, atau toko…" aria-label="Cari">
-    <select name="type" aria-label="Jenis">
-      <option value="">Semua jenis</option>
-      <option value="expense" <%= f.type === 'expense' ? 'selected' : '' %>>Pengeluaran</option>
-      <option value="income" <%= f.type === 'income' ? 'selected' : '' %>>Pemasukan</option>
+    <input type="search" name="q" value="<%= f.q %>" placeholder="<%= t('txs.search') %>" aria-label="<%= t('txs.searchLabel') %>">
+    <select name="type" aria-label="<%= t('tx.type') %>">
+      <option value=""><%= t('txs.allTypes') %></option>
+      <option value="expense" <%= f.type === 'expense' ? 'selected' : '' %>><%= t('common.expense') %></option>
+      <option value="income" <%= f.type === 'income' ? 'selected' : '' %>><%= t('common.income') %></option>
     </select>
-    <select name="cat" aria-label="Kategori">
-      <option value="">Semua kategori</option>
-      <% for (const t of ['expense', 'income']) { %>
-        <optgroup label="<%= t === 'income' ? 'Pemasukan' : 'Pengeluaran' %>">
-          <% for (const p of filterCats.filter((c) => c.type === t)) { %>
+    <select name="cat" aria-label="<%= t('tx.category') %>">
+      <option value=""><%= t('txs.allCats') %></option>
+      <% for (const type of ['expense', 'income']) { %>
+        <optgroup label="<%= t(type === 'income' ? 'common.income' : 'common.expense') %>">
+          <% for (const p of filterCats.filter((c) => c.type === type)) { %>
             <option value="<%= p.id %>" <%= f.cat === p.id ? 'selected' : '' %>><%= p.name %></option>
             <% for (const c of p.children) { %><option value="<%= c.id %>" <%= f.cat === c.id ? 'selected' : '' %>>&nbsp;&nbsp;&nbsp;<%= c.name %></option><% } %>
           <% } %>
         </optgroup>
       <% } %>
     </select>
-    <select name="acc" aria-label="Akun" <%= multiAcc ? '' : 'hidden' %>>
-      <option value="">Semua akun</option>
+    <select name="acc" aria-label="<%= t('tx.account') %>" <%= multiAcc ? '' : 'hidden' %>>
+      <option value=""><%= t('txs.allAccs') %></option>
       <% for (const a of L.accounts) { %><option value="<%= a.id %>" <%= f.acc === a.id ? 'selected' : '' %>><%= a.name %></option><% } %>
     </select>
-    <select name="sort" aria-label="Urutkan">
-      <option value="d">Terbaru dulu</option>
-      <option value="a" <%= f.sort === 'a' ? 'selected' : '' %>>Terlama dulu</option>
-      <option value="v" <%= f.sort === 'v' ? 'selected' : '' %>>Nominal terbesar</option>
+    <select name="sort" aria-label="<%= t('txs.sort') %>">
+      <option value="d"><%= t('txs.newest') %></option>
+      <option value="a" <%= f.sort === 'a' ? 'selected' : '' %>><%= t('txs.oldest') %></option>
+      <option value="v" <%= f.sort === 'v' ? 'selected' : '' %>><%= t('txs.largest') %></option>
     </select>
   </form>
   <div class="summary-line">
     <span><%= F.periodLabel(P.months) %></span>
-    <span><b><%= F.num(total) %></b> transaksi</span>
-    <span>Masuk <b class="in"><%= F.rp(inc) %></b></span>
-    <span>Keluar <b class="out"><%= F.rp(out) %></b></span>
-    <span>Selisih <b><%= F.rp(inc - out) %></b></span>
-    <a href="/transactions/export.csv?<%= exportQuery %>" style="margin-left:auto">Ekspor CSV</a>
+    <span><%= t('common.txCount', { n: F.num(total) }) %></span>
+    <span><%= t('txs.in') %> <b class="in"><%= F.rp(inc) %></b></span>
+    <span><%= t('txs.out') %> <b class="out"><%= F.rp(out) %></b></span>
+    <span><%= t('txs.net') %> <b><%= F.rp(inc - out) %></b></span>
+    <a href="/transactions/export.csv?<%= exportQuery %>" style="margin-left:auto"><%= t('nav.export') %></a>
   </div>
 
   <% if (!rows.length) { %>
-    <div class="empty"><h2>Tidak ada transaksi yang cocok</h2><p>Coba ubah filter atau periode.</p></div>
+    <div class="empty"><h2><%= t('txs.noMatch') %></h2><p><%= t('txs.noMatchText') %></p></div>
   <% } else { let lastDay = ''; %>
     <div>
-    <% for (const t of rows) { %>
-      <% if (grouped && t.day !== lastDay) { lastDay = t.day; const n = dayNet[t.day]; %>
-        <div class="day"><span><%= F.dateLong(t.dt) %></span><span class="<%= n < 0 ? '' : 'in' %>"><%= F.signed(n) %></span></div>
+    <% for (const tx of rows) { %>
+      <% if (grouped && tx.day !== lastDay) { lastDay = tx.day; const n = dayNet[tx.day]; %>
+        <div class="day"><span><%= F.dateLong(tx.dt) %></span><span class="<%= n < 0 ? '' : 'in' %>"><%= F.signed(n) %></span></div>
       <% } %>
-      <%- include('partials/txrow', { t, showDate: !grouped, multiAcc }) %>
+      <%- include('partials/txrow', { tx, showDate: !grouped, multiAcc }) %>
     <% } %>
     </div>
     <% if (total > rows.length) { %>
-      <div class="list-foot"><a class="btn" href="?<%= moreQuery %>">Tampilkan lebih banyak (<%= F.num(total - rows.length) %> lagi)</a></div>
+      <div class="list-foot"><a class="btn" href="?<%= moreQuery %>"><%= t('txs.more', { n: F.num(total - rows.length) }) %></a></div>
     <% } %>
   <% } %>
 </section>

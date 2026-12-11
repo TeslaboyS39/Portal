@@ -6,13 +6,17 @@
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const MINUS = '−';
-  const nf = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+  const ID = document.documentElement.lang === 'id';
+  const nf = new Intl.NumberFormat(ID ? 'id-ID' : 'en-US', { maximumFractionDigits: 0 });
+  // Axis labels: 1.2M / 350K in English, 1,2 jt / 350 rb in Indonesian.
+  const UNITS = ID ? [[1e9, ' M'], [1e6, ' jt'], [1e3, ' rb']] : [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
+  const dec = (v, d) => (ID ? v.toFixed(d).replace('.', ',') : v.toFixed(d));
 
   function short(v) {
     const a = Math.abs(v), s = v < 0 ? MINUS : '';
-    if (a >= 1e9) return s + (a / 1e9).toFixed(a >= 1e10 ? 0 : 1).replace('.', ',') + ' M';
-    if (a >= 1e6) return s + (a / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace('.', ',') + ' jt';
-    if (a >= 1e3) return s + Math.round(a / 1e3) + ' rb';
+    for (const [n, unit] of UNITS) {
+      if (a >= n) return s + (n === 1e3 ? Math.round(a / n) : dec(a / n, a >= n * 10 ? 0 : 1)) + unit;
+    }
     return s + nf.format(Math.round(a));
   }
   const pct = (v) => (v < 0 ? MINUS : '') + Math.abs(Math.round(v)) + '%';

@@ -16,12 +16,12 @@ module.exports = (sequelize, DataTypes) => {
     name: {
       type: DataTypes.STRING,
       allowNull: false,
-      validate: { notEmpty: { msg: 'Nama kategori wajib diisi' } },
+      validate: { notEmpty: { msg: 'val.categoryName' } },
     },
     type: {
       type: DataTypes.STRING(7),
       allowNull: false,
-      validate: { isIn: { args: [['income', 'expense']], msg: 'Jenis kategori tidak valid' } },
+      validate: { isIn: { args: [['income', 'expense']], msg: 'val.categoryType' } },
     },
     ParentId: DataTypes.INTEGER,
     position: { type: DataTypes.INTEGER, defaultValue: 0 },

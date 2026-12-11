@@ -7,11 +7,11 @@ class DashboardController {
       const ctx = await pageContext(req);
       const empty = !ctx.L.tx.length;
       res.render('overview', {
-        title: 'Ringkasan',
+        title: req.t('nav.overview'),
         active: 'overview',
         ...ctx,
         empty,
-        data: empty ? null : A.overview(ctx.L, ctx.P, ctx.group),
+        data: empty ? null : A.overview(ctx.L, ctx.P, ctx.group, req),
       });
     } catch (e) {
       next(e);
@@ -25,12 +25,12 @@ class DashboardController {
       const noBig = !!req.session.noBig;
       const empty = !ctx.L.tx.length;
       res.render('analytics', {
-        title: 'Analitik',
+        title: req.t('nav.analytics'),
         active: 'analytics',
         ...ctx,
         empty,
         noBig,
-        data: empty ? null : A.analytics(ctx.L, ctx.P, ctx.group, { noBig }),
+        data: empty ? null : A.analytics(ctx.L, ctx.P, ctx.group, req, { noBig }),
       });
     } catch (e) {
       next(e);

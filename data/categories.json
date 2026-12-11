@@ -1,19 +1,40 @@
 {
-  "expense": {
-    "Makan & Minum": ["Belanja dapur", "Makan di luar", "Kopi & jajan"],
-    "Transportasi": ["Bensin", "Ojek & taksi online", "Parkir & tol"],
-    "Tempat tinggal": ["Sewa", "Listrik", "Air", "Internet"],
-    "Kesehatan": ["Obat", "Dokter"],
-    "Hiburan": ["Langganan", "Nonton & acara"],
-    "Belanja": ["Pakaian", "Rumah tangga", "Elektronik"],
-    "Pendidikan": ["Kursus", "Buku"],
-    "Keluarga": ["Kiriman orang tua", "Hadiah"],
-    "Lainnya": []
+  "en": {
+    "expense": {
+      "Food & Drinks": ["Groceries", "Eating out", "Coffee & snacks"],
+      "Transport": ["Fuel", "Ride-hailing", "Parking & tolls"],
+      "Housing": ["Rent", "Electricity", "Water", "Internet"],
+      "Health": ["Medicine", "Doctor"],
+      "Entertainment": ["Subscriptions", "Movies & events"],
+      "Shopping": ["Clothing", "Household", "Electronics"],
+      "Education": ["Courses", "Books"],
+      "Family": ["Support for parents", "Gifts"],
+      "Other": []
+    },
+    "income": {
+      "Salary": [],
+      "Freelance": [],
+      "Investments": ["Dividends", "Interest"],
+      "Other": []
+    }
   },
-  "income": {
-    "Gaji": [],
-    "Freelance": [],
-    "Investasi": ["Dividen", "Bunga"],
-    "Lainnya": []
+  "id": {
+    "expense": {
+      "Makan & Minum": ["Belanja dapur", "Makan di luar", "Kopi & jajan"],
+      "Transportasi": ["Bensin", "Ojek & taksi online", "Parkir & tol"],
+      "Tempat tinggal": ["Sewa", "Listrik", "Air", "Internet"],
+      "Kesehatan": ["Obat", "Dokter"],
+      "Hiburan": ["Langganan", "Nonton & acara"],
+      "Belanja": ["Pakaian", "Rumah tangga", "Elektronik"],
+      "Pendidikan": ["Kursus", "Buku"],
+      "Keluarga": ["Kiriman orang tua", "Hadiah"],
+      "Lainnya": []
+    },
+    "income": {
+      "Gaji": [],
+      "Freelance": [],
+      "Investasi": ["Dividen", "Bunga"],
+      "Lainnya": []
+    }
   }
 }

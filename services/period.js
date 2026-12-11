@@ -1,15 +1,8 @@
 // Resolves the reporting period (a run of months) from the query string,
 // falling back to what the user picked last time (kept in the session).
-const { monthKey, monthLabel } = require('../helpers/format');
+const { monthKey } = require('../helpers/format');
 
-const PRESETS = [
-  ['1', 'Bulan ini'],
-  ['3', '3 bln'],
-  ['6', '6 bln'],
-  ['12', '12 bln'],
-  ['y', 'Tahun ini'],
-  ['all', 'Semua'],
-];
+const PRESETS = ['1', '3', '6', '12', 'y', 'all'];
 
 function fromPreset(key, months) {
   const n = months.length;
@@ -26,7 +19,7 @@ function resolvePeriod(req, months) {
   const q = req.query;
   const saved = req.session.period || { preset: '12' };
   let p;
-  if (q.preset && PRESETS.some(([k]) => k === q.preset)) p = { preset: q.preset };
+  if (q.preset && PRESETS.includes(q.preset)) p = { preset: q.preset };
   else if (/^\d{4}-\d\d$/.test(q.from || '') && /^\d{4}-\d\d$/.test(q.to || '')) p = { preset: '', from: q.from, to: q.to };
   else p = saved;
   req.session.period = p;
@@ -41,8 +34,8 @@ function resolvePeriod(req, months) {
     from,
     to,
     months: list,
-    presets: PRESETS,
-    options: months.map((m) => ({ value: m, label: monthLabel(m) })),
+    presets: PRESETS.map((k) => [k, req.t(`period.p${k}`)]),
+    options: months.map((m) => ({ value: m, label: req.F.monthLabel(m) })),
   };
 }
 

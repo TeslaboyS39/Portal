@@ -5,7 +5,7 @@ class ImportController {
   static async show(req, res, next) {
     try {
       const ctx = await pageContext(req);
-      res.render('import', { title: 'Impor', active: 'import', ...ctx });
+      res.render('import', { title: req.t('nav.import'), active: 'import', ...ctx });
     } catch (e) {
       next(e);
     }
@@ -14,15 +14,15 @@ class ImportController {
   /** Receives the raw .bak bytes (sent by public/js/import.js) and answers in JSON. */
   static async upload(req, res) {
     if (!Buffer.isBuffer(req.body) || !req.body.length) {
-      return res.status(400).json({ error: 'File kosong atau tidak terkirim.' });
+      return res.status(400).json({ error: req.t('imp.empty') });
     }
     try {
-      const result = await importBackup(req.user.id, new Uint8Array(req.body));
+      const result = await importBackup(req.user.id, new Uint8Array(req.body), req.t);
       req.session.period = { preset: '12' };
       res.json({ ok: true, result });
     } catch (e) {
       console.error(e);
-      res.status(422).json({ error: e.message || 'Gagal mengimpor file.' });
+      res.status(422).json({ error: e.message || req.t('imp.failed') });
     }
   }
 }

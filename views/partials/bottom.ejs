@@ -7,43 +7,44 @@
   <form method="post" action="/transactions" id="tx-form">
     <input type="hidden" name="back" value="<%= originalUrl %>">
     <div class="dlg-head">
-      <h2 id="tx-title">Transaksi baru</h2>
-      <div class="seg" role="radiogroup" aria-label="Jenis">
-        <label><input type="radio" name="type" value="expense" checked><span>Pengeluaran</span></label>
-        <label><input type="radio" name="type" value="income"><span>Pemasukan</span></label>
+      <h2 id="tx-title"><%= t('tx.new') %></h2>
+      <div class="seg" role="radiogroup" aria-label="<%= t('tx.type') %>">
+        <label><input type="radio" name="type" value="expense" checked><span><%= t('common.expense') %></span></label>
+        <label><input type="radio" name="type" value="income"><span><%= t('common.income') %></span></label>
       </div>
     </div>
     <div class="dlg-body">
-      <label class="field">Nominal
+      <label class="field"><%= t('tx.amount') %>
         <input id="tx-amount" name="amount" class="amount-input" inputmode="decimal" autocomplete="off" placeholder="0" required>
-        <span class="field-hint" id="tx-amount-hint">Bisa tulis 50000, 50.000, 50rb, atau 1,5jt</span>
+        <span class="field-hint" id="tx-amount-hint"><%= t('tx.amountHint') %></span>
       </label>
       <div class="row-2">
-        <label class="field">Kategori<select id="tx-category" name="CategoryId" required></select></label>
-        <label class="field">Akun
+        <label class="field"><%= t('tx.category') %><select id="tx-category" name="CategoryId" required></select></label>
+        <label class="field"><%= t('tx.account') %>
           <select id="tx-account" name="AccountId" required>
             <% for (const a of dialog.accounts) { %><option value="<%= a.id %>"><%= a.name %></option><% } %>
           </select>
         </label>
       </div>
-      <label class="field">Tanggal dan jam<input id="tx-date" name="date" type="datetime-local" required></label>
-      <label class="field">Catatan<input id="tx-note" name="note" autocomplete="off" maxlength="500"></label>
-      <label class="field">Dari / ke <span class="field-hint">Opsional, misalnya nama toko atau orang</span><input id="tx-who" name="counterparty" autocomplete="off" maxlength="200"></label>
+      <label class="field"><%= t('tx.date') %><input id="tx-date" name="date" type="datetime-local" required></label>
+      <label class="field"><%= t('tx.note') %><input id="tx-note" name="note" autocomplete="off" maxlength="500"></label>
+      <label class="field"><%= t('tx.who') %> <span class="field-hint"><%= t('tx.whoHint') %></span><input id="tx-who" name="counterparty" autocomplete="off" maxlength="200"></label>
     </div>
     <div class="dlg-foot">
       <div class="grow">
-        <button type="submit" class="ghost danger sm" id="tx-delete" formnovalidate hidden data-confirm="Hapus transaksi ini?&#10;Transaksi yang dihapus tidak bisa dikembalikan.">Hapus</button>
-        <button type="button" class="ghost sm" id="tx-duplicate" hidden>Duplikat</button>
+        <button type="submit" class="ghost danger sm" id="tx-delete" formnovalidate hidden data-confirm="<%= t('tx.deleteConfirm') %>"><%= t('common.delete') %></button>
+        <button type="button" class="ghost sm" id="tx-duplicate" hidden><%= t('tx.duplicate') %></button>
       </div>
       <div class="grow">
-        <button type="button" id="tx-cancel">Batal</button>
-        <button type="submit" class="primary">Simpan</button>
+        <button type="button" id="tx-cancel"><%= t('common.cancel') %></button>
+        <button type="submit" class="primary"><%= t('common.save') %></button>
       </div>
     </div>
   </form>
 </dialog>
 <script>window.PORTAL = <%- JSON.stringify(dialog).replace(/</g, '\\u003c') %>;</script>
 <% } %>
+<script>window.I18N = <%- JSON.stringify(clientStrings).replace(/</g, '\\u003c') %>;</script>
 
 <dialog id="dlg-confirm" aria-labelledby="confirm-title">
   <form method="dialog">
@@ -52,8 +53,8 @@
       <p id="confirm-text" class="mute"></p>
     </div>
     <div class="dlg-foot" style="justify-content:flex-end">
-      <button value="cancel">Batal</button>
-      <button value="ok" class="primary" id="confirm-ok">Hapus</button>
+      <button value="cancel"><%= t('common.cancel') %></button>
+      <button value="ok" class="primary" id="confirm-ok"><%= t('common.delete') %></button>
     </div>
   </form>
 </dialog>

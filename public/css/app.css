@@ -1,6 +1,7 @@
 /* Portal — personal finance. One neutral palette, one type family,
    two data colours (income teal, expense orange) validated for colour-blind
-   separation. Dark mode is its own set of steps, not an inversion. */
+   separation. Dark mode is its own set of steps, not an inversion, and can be
+   picked explicitly or left to follow the operating system. */
 
 :root {
   color-scheme: light;
@@ -25,8 +26,30 @@
   --r-sm: 7px;
   --side: 232px;
 }
+/* Theme: data-theme on <html> is "light", "dark" or "system" (follow the OS).
+   The dark tokens are written twice so both paths stay plain CSS. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1012;
+  --surface: #17191c;
+  --sunken: #1d1f23;
+  --ink: #ecebe7;
+  --ink-2: #c9c8c3;
+  --mute: #9a9ea6;
+  --faint: #6d7179;
+  --line: #2a2d32;
+  --line-2: #222429;
+  --in: #2bb3a3;
+  --out: #e26a32;
+  --dim: #34373d;
+  --hl: rgba(236, 235, 231, .05);
+  --focus: #6b9cf2;
+  --danger: #f0814f;
+  --shadow: none;
+  --shadow-lg: 0 24px 64px -12px rgba(0, 0, 0, .7);
+}
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root[data-theme="system"] {
     color-scheme: dark;
     --bg: #0f1012;
     --surface: #17191c;
@@ -405,6 +428,20 @@ dialog[open] { animation: pop .14s ease-out; }
 .drop svg { width: 28px; height: 28px; stroke: var(--mute); }
 .steps { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--ink-2); }
 
+/* ---------- preferences (theme + language switches) ---------- */
+.prefs { display: flex; gap: 6px; align-items: center; justify-content: space-between; padding: 4px 4px 8px; }
+.prefs .seg { padding: 2px; }
+.prefs .seg a { height: 26px; padding: 0 8px; font-size: 12px; font-weight: 500; }
+.seg-icons a { width: 30px; padding: 0 !important; justify-content: center; }
+.seg-icons svg { width: 15px; height: 15px; stroke: currentColor; }
+.prefs.only-theme > .seg:not(.seg-icons), .prefs.only-lang > .seg-icons { display: none; }
+.prefs.only-theme, .prefs.only-lang { padding: 0; }
+.pref-rows { display: grid; gap: 12px; }
+.pref-rows > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pref-rows > div > span { color: var(--ink-2); }
+.auth-panel { position: relative; }
+.auth-prefs { position: absolute; top: 18px; right: 20px; gap: 8px; padding: 0; }
+
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
   .headline { grid-template-columns: 1fr; }
@@ -427,6 +464,7 @@ dialog[open] { animation: pop .14s ease-out; }
   .top-actions kbd { display: none; }
   .side-foot { margin: 0; padding: 0; border: 0; display: flex; }
   .side-foot form button span { display: none; }
+  .side-foot .prefs { flex: none; padding: 0 4px 0 8px; gap: 4px; }
   .top { padding: 20px 16px 14px; }
   .periodbar { padding: 0 16px 14px; }
   .content { padding: 0 16px 40px; gap: 16px; }

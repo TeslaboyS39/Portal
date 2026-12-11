@@ -1,62 +1,391 @@
+<div align="center">
+
 # Portal
 
-Aplikasi web keuangan pribadi (arus kas): catat pemasukan dan pengeluaran, lihat ringkasan dan analitik, dan impor riwayat dari backup aplikasi **Fast Budget** (`.bak`).
+**A personal finance web app for tracking cash flow, understanding spending habits and bringing over years of history from Fast Budget.**
 
-Stack: Express, EJS (server-rendered), PostgreSQL, Sequelize. Chart digambar sendiri dengan SVG tanpa library.
+Server-rendered with Express and EJS, backed by PostgreSQL, with hand-drawn SVG charts, light and dark themes, and English and Indonesian interfaces.
 
-## Menjalankan
+![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-12%2B-4169E1?logo=postgresql&logoColor=white)
+![Sequelize](https://img.shields.io/badge/Sequelize-6-52B0E7?logo=sequelize&logoColor=white)
+![EJS](https://img.shields.io/badge/EJS-3-B4CA65)
+![License](https://img.shields.io/badge/license-ISC-blue)
 
-Butuh Node.js 18+ dan PostgreSQL yang jalan di `127.0.0.1` (user/password sesuai `config/config.json`).
+![Overview, light theme](docs/screenshots/overview-light.png)
+
+</div>
+
+---
+
+## Table of contents
+
+- [About](#about)
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Installation](#installation)
+  - [Configuration](#configuration)
+  - [Database setup](#database-setup)
+  - [Running the app](#running-the-app)
+  - [Demo accounts](#demo-accounts)
+- [Usage guide](#usage-guide)
+- [Architecture](#architecture)
+- [Project structure](#project-structure)
+- [Database schema](#database-schema)
+- [Routes](#routes)
+- [Internationalisation](#internationalisation)
+- [Theming](#theming)
+- [Security notes](#security-notes)
+- [Troubleshooting](#troubleshooting)
+- [Roadmap](#roadmap)
+- [License](#license)
+
+---
+
+## About
+
+Portal answers one question: **where does my money go, month after month?**
+
+You record income and expenses in categories and accounts. Portal turns them into a monthly cash-flow view, a running balance, a breakdown by category, and analytics that pick out recurring bills, spending patterns and changes from one period to the next.
+
+The app started as a replacement for a single-file HTML dashboard built on top of the **Fast Budget** Android app. Portal keeps everything that dashboard did, but as a proper multi-user web application: a real database, accounts and login, full create/edit/delete for every record, and a one-click importer for Fast Budget `.bak` backups. That makes it easy to move years of history over from your phone.
+
+All amounts are in Indonesian rupiah (IDR).
+
+## Features
+
+### Overview
+- Current balance, end-of-period balance and a one-sentence summary of the period
+- Income, expenses, net, savings rate and **runway**: how many months your balance lasts at your average spending
+- Monthly cash-flow chart (income and expense bars with a net line)
+- Balance over the full history, with the selected period highlighted
+- Spending by category and income sources, switchable between subcategories and parent categories
+- Period statistics: spending per day, the largest transaction, the most frequent category, the highest- and lowest-spending months, and the average and median transaction
+- A **category × month** heat table of the top 10 expense categories
+
+### Analytics
+- **Plain-language findings**, generated from your data
+- **Projection for the current month**, based on your daily pace so far
+- **Recurring bill detection**: similar amounts in the same category that appear in at least 3 of the last 6 months
+- Comparison with the previous period, per category, sorted by the largest change
+- Spending trend with 3-month moving averages, and the savings rate per month
+- **Spending calendar** (GitHub-style heat map), with an option to hide large one-off transactions
+- Average spending by day of the week and by day of the month
+- Distribution of transaction sizes
+- Keywords from transaction notes that took the most money (click one to search for it)
+- Year-over-year table for expenses, income and net
+
+### Records
+- **Transactions**: search, filter by type, category and account, sort, and group by day with daily totals. Add, edit, duplicate or delete them in a dialog; press `N` anywhere to add one. Amounts can be typed as `50000`, `50,000`, `50.000`, `50k`, `50rb`, `1.5m` or `1,5jt`. Export the filtered list to CSV.
+- **Categories**: two levels (parent and subcategory) for both income and expenses. Rename a category, move a subcategory to another parent, or delete a category safely; its transactions move to a category you pick. Each category has a detail page with its own trend.
+- **Accounts**: multiple bank accounts or wallets, each with an opening balance. Balances are always calculated from transactions, never stored.
+
+### Data and platform
+- **Fast Budget import**: upload a `.bak` backup and Portal reads the SQLite file on the server with `sql.js`, then replaces your accounts, categories and transactions in one database transaction.
+- **A period picker on every page**: this month, 3/6/12 months, this year, all time, or any custom month range. It is remembered for your session.
+- **English and Indonesian**, switchable at any time. English is the default.
+- **Light, dark or follow the system** theme, switchable instantly.
+- Responsive layout that works on phones; the sidebar becomes a top bar on small screens.
+- An admin page listing users with their transaction counts and last activity.
+- Works without JavaScript for every core action. JavaScript only adds dialogs, charts and shortcuts.
+
+## Screenshots
+
+| Overview (dark) | Analytics |
+|---|---|
+| ![Overview, dark theme](docs/screenshots/overview-dark.png) | ![Analytics](docs/screenshots/analytics.png) |
+
+| Transactions and the edit dialog | Categories |
+|---|---|
+| ![Transactions with edit dialog](docs/screenshots/transactions.png) | ![Categories](docs/screenshots/categories.png) |
+
+| Accounts (dark) | Analytics in Indonesian (dark) |
+|---|---|
+| ![Accounts, dark theme](docs/screenshots/accounts-dark.png) | ![Analytics in Indonesian](docs/screenshots/analytics-id-dark.png) |
+
+| Sign in |
+|---|
+| ![Sign in](docs/screenshots/login.png) |
+
+## Tech stack
+
+| Layer | Technology | Why |
+|---|---|---|
+| Runtime | **Node.js 18+** | Modern JavaScript (`Array.prototype.at`, `Intl`) and `node --watch` for development |
+| Web framework | **Express 4** | Routing, middleware, static files |
+| Views | **EJS** (server-rendered) | Fast first paint, no build step, works without JavaScript |
+| Database | **PostgreSQL** | Relational data with foreign keys and transactions |
+| ORM and migrations | **Sequelize 6**, **sequelize-cli** | Models, validation, migrations, seeders |
+| Auth | **express-session**, **bcrypt** | Cookie sessions; passwords hashed with bcrypt |
+| Import | **sql.js** (SQLite compiled to WebAssembly) | Reads Fast Budget `.bak` files in pure JavaScript, with no native build |
+| Email (optional) | **Nodemailer** | Welcome email on sign-up |
+| Config | **dotenv** | Secrets in `.env` |
+| Charts | Custom SVG renderer (`public/js/charts.js`) | Small and accessible, styled entirely with CSS variables, so themes switch live |
+| Styling | Plain CSS with design tokens | One stylesheet, no framework, light and dark token sets |
+
+The front end has no bundler, framework or chart library: two small scripts and one stylesheet.
+
+## Getting started
+
+### Prerequisites
+
+- **Node.js 18 or newer** ([download](https://nodejs.org/))
+- **PostgreSQL 12 or newer**, running locally ([download](https://www.postgresql.org/download/))
+- **Git**
+
+Check your versions:
 
 ```bash
+node -v    # v18.x or newer
+psql --version
+```
+
+### Installation
+
+```bash
+git clone https://github.com/TeslaboyS39/Portal.git
+cd Portal
 npm install
-cp .env.example .env        # isi SESSION_SECRET; SMTP opsional
-npm run db:setup            # buat database, migrasi, isi data demo
-npm start                   # http://localhost:3000
 ```
 
-`npm run dev` me-restart server otomatis saat file berubah. `npm run db:reset` menghapus semua tabel lalu membuatnya ulang dengan data demo.
+You can also download the repository as a ZIP from GitHub (**Code → Download ZIP**), extract it, and run `npm install` inside the folder.
 
-### Akun demo
+### Configuration
 
-| Peran | Email | Password |
+Copy the example environment file and edit it:
+
+```bash
+cp .env.example .env          # Windows PowerShell: Copy-Item .env.example .env
+```
+
+| Variable | Required | Description |
 |---|---|---|
-| User (berisi data demo ±14 bulan) | `userDemo@gmail.com` | `abc123` |
-| Admin | `admin1@gmail.com`, `admin2@gmail.com` | `abc123` |
+| `PORT` | no | Port to listen on. Default `3000`. |
+| `SESSION_SECRET` | **yes** in production | Long random string used to sign session cookies. |
+| `SMTP_SERVICE` | no | Nodemailer service name. Default `gmail`. |
+| `SMTP_USER` / `SMTP_PASS` | no | Set both to send a welcome email on sign-up. For Gmail, use an [App Password](https://support.google.com/accounts/answer/185833). |
 
-Data demo dibuat oleh generator di `seeders/20261210000100-demo-finance.js`, bukan data asli.
+Database credentials are in `config/config.json`. The defaults expect PostgreSQL at `127.0.0.1` with user `postgres`, password `postgres`, and database `portalDB`. Change them to match your setup.
 
-## Fitur
+### Database setup
 
-- **Ringkasan**: saldo, pemasukan/pengeluaran/selisih, rasio tabungan, berapa bulan dana bertahan, arus kas bulanan, saldo dari waktu ke waktu, kategori terbesar, tabel kategori × bulan.
-- **Analitik**: temuan otomatis, proyeksi bulan ini, deteksi tagihan rutin, perbandingan dengan periode sebelumnya, tren, rasio tabungan, kalender pengeluaran, pola per hari dan per tanggal, ukuran transaksi, kata kunci di catatan, tahun ke tahun.
-- **Transaksi**: cari, filter (jenis, kategori, akun), urutkan, tambah/ubah/duplikat/hapus lewat dialog (pintasan `N`), nominal bisa ditulis `50rb` atau `1,5jt`, ekspor CSV.
-- **Kategori**: dua tingkat (induk dan sub), ganti nama, pindah induk, hapus dengan memindahkan transaksinya. Halaman detail per kategori.
-- **Akun**: beberapa rekening/dompet dengan saldo awal; saldo dihitung dari transaksi.
-- **Impor Fast Budget**: unggah `.bak`, semua akun, kategori, dan transaksi diganti isi backup.
-- Periode (bulan ini, 3/6/12 bulan, tahun ini, semua, atau rentang bebas) berlaku di semua halaman dan diingat per sesi.
-- Mode terang dan gelap mengikuti pengaturan sistem; tampilan menyesuaikan layar HP.
+Create the database, run the migrations, and load the demo data in one step:
 
-## Struktur
-
-```
-app.js                  Express, sesi, static files
-routes/index.js         Semua route
-middlewares/auth.js     Login, admin, flash message
-controllers/            Satu controller per halaman
-services/ledger.js      Memuat data user jadi ledger bulanan
-services/analytics.js   Semua angka Ringkasan dan Analitik
-services/period.js      Periode yang dipilih
-services/fastBudgetImport.js  Membaca .bak (SQLite) lewat sql.js
-helpers/format.js       Format rupiah, tanggal, parsing nominal
-views/                  EJS; partials/ berisi layout dan dialog
-public/css/app.css      Seluruh gaya
-public/js/charts.js     Renderer chart SVG
-public/js/app.js        Dialog, konfirmasi, pintasan
+```bash
+npm run db:setup
 ```
 
-## Skema database
+To wipe everything and start again with fresh demo data:
 
-![ERD](PP_ERD_Scheme.png)
+```bash
+npm run db:reset
+```
 
-Sumber gambar: `docs/erd.svg`. Saldo akun tidak disimpan; nilainya `initialBalance` ditambah semua transaksinya.
+### Running the app
+
+```bash
+npm start          # production-style
+npm run dev        # restarts automatically when files change
+```
+
+Open **http://localhost:3000**.
+
+### Demo accounts
+
+| Role | Email | Password | What you'll see |
+|---|---|---|---|
+| User | `userDemo@gmail.com` | `abc123` | About 14 months of generated transactions across two accounts |
+| Admin | `admin1@gmail.com` | `abc123` | The users page |
+| Admin | `admin2@gmail.com` | `abc123` | The users page |
+
+The demo ledger comes from a fixed-seed generator in `seeders/20261210000100-demo-finance.js`. It is not real data, and every run produces the same transactions.
+
+## Usage guide
+
+1. **Sign in** with the demo user, or **create an account**. A new account starts with one wallet and a default category tree in the language you're using.
+2. **Import your history** (optional). In Fast Budget, open *Settings → Backup*, save a backup, copy the `.bak` file to your computer, then upload it on the **Import** page. Your existing data is replaced, and you confirm before anything changes.
+3. **Record transactions** with the **+ Transaction** button, or press `N`. The category list remembers your last choice per type.
+4. **Pick a period** at the top of any page. Every figure, chart and table follows it.
+5. **Explore**: click a category bar to open its detail page, a keyword chip to search for it, or a transaction to edit it.
+6. **Switch language or theme** from the sidebar footer, the sign-in page, or **Profile → Preferences**.
+7. **Export** the current, filtered transaction list as CSV from the Transactions page or the sidebar.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] -- HTTP --> E[Express app.js]
+  E --> M[Middleware<br/>prefs · session · flash · auth]
+  M --> R[routes/index.js]
+  R --> C[Controllers]
+  C --> S[Services<br/>ledger · analytics · period · import]
+  S --> Q[(PostgreSQL<br/>via Sequelize)]
+  C --> V[EJS views]
+  V -- HTML --> B
+  B -. charts.js / app.js .-> B
+```
+
+**Request flow**
+
+1. `middlewares/prefs.js` reads the `lang` and `theme` cookies and attaches a translator (`req.t`) and a formatter (`req.F`) for the request's language.
+2. `middlewares/auth.js` loads the signed-in user and provides one-shot flash messages.
+3. A controller builds the **page context** (`controllers/context.js`):
+   - `services/ledger.js` loads the user's accounts, categories and transactions in three queries. It shapes them into an in-memory ledger: a flat transaction list, totals per month, running balances and the balance of each account.
+   - `services/period.js` resolves the selected period from the query string or the session.
+4. `services/analytics.js` computes every figure on the Overview, Analytics and category pages from the ledger and the period. These are pure functions with no database access.
+5. An EJS view renders the HTML. Chart data goes into a `data-chart` attribute as JSON, and `public/js/charts.js` draws it as SVG.
+
+**Design decisions**
+
+- **Balances are derived, not stored.** An account's balance is its opening balance plus its transactions, so it cannot drift out of sync.
+- **Analytics run in memory.** One user's ledger is a few thousand rows. Computing in JavaScript keeps the SQL simple and the logic easy to test.
+- **Progressive enhancement.** Every form posts normally and every switch is a plain link. JavaScript only makes these faster to use.
+- **Writes are scoped by user.** Every query for a user's records filters by `UserId`, and anything a form references (a category or an account) is checked against the signed-in user's records.
+
+## Project structure
+
+```
+Portal/
+├── app.js                     # Express setup: static files, sessions, middleware, error pages
+├── routes/
+│   └── index.js               # Every route, public and signed-in
+├── middlewares/
+│   ├── auth.js                # attachUser, requireAuth, requireAdmin, flash, backTo
+│   └── prefs.js               # Language and theme cookies, GET /prefs
+├── controllers/
+│   ├── context.js             # Shared page context and form error helper
+│   ├── authController.js      # Sign in, register (with starter data), sign out
+│   ├── dashboardController.js # Overview and Analytics
+│   ├── transactionController.js
+│   ├── categoryController.js
+│   ├── accountController.js
+│   ├── importController.js    # Fast Budget upload (JSON API used by the import page)
+│   ├── profileController.js
+│   └── adminController.js
+├── services/
+│   ├── ledger.js              # Loads a user's data into the in-memory ledger
+│   ├── analytics.js           # Every figure on the Overview, Analytics and category pages
+│   ├── period.js              # Period presets and custom ranges
+│   ├── fastBudgetImport.js    # Reads .bak (SQLite) with sql.js and imports it
+│   └── mailer.js              # Optional welcome email
+├── helpers/
+│   ├── format.js              # Per-language number, currency and date formatting; amount parser
+│   ├── i18n.js                # Translator with fallback and plurals
+│   └── icons.js               # Inline SVG icon set
+├── locales/
+│   ├── en.js                  # English strings (default)
+│   └── id.js                  # Indonesian strings
+├── models/                    # Sequelize models: User, Account, Category, Transaction
+├── migrations/                # Schema history
+├── seeders/                   # Demo users and the demo ledger
+├── data/
+│   ├── users.json             # Demo users
+│   └── categories.json        # Default category tree per language
+├── views/
+│   ├── partials/              # Layout (head, top, bottom), period bar, preferences, dialogs, rows
+│   ├── auth/                  # Sign in and register
+│   └── *.ejs                  # One template per page
+├── public/
+│   ├── css/app.css            # Design tokens, components, light and dark themes, responsive rules
+│   └── js/
+│       ├── app.js             # Dialogs, confirmations, shortcuts, theme switch
+│       └── charts.js          # SVG bar and area charts with tooltips
+├── docs/
+│   ├── erd.svg                # Source of the ERD image
+│   └── screenshots/           # Images used in this README
+├── config/config.json         # Database connection per environment
+└── .env.example
+```
+
+## Database schema
+
+![Entity relationship diagram](PP_ERD_Scheme.png)
+
+| Table | Purpose | Key columns |
+|---|---|---|
+| **Users** | People who sign in | `email` (unique), `password` (bcrypt), `name`, `role` (`user`/`admin`) |
+| **Accounts** | Bank accounts and wallets | `UserId`, `name`, `accountNumber`, `initialBalance`, `position` |
+| **Categories** | Two-level income and expense categories | `UserId`, `name`, `type` (`income`/`expense`), `ParentId` (self-reference), `position` |
+| **Transactions** | Every income or expense | `UserId`, `AccountId`, `CategoryId`, `type`, `amount`, `date`, `note`, `counterparty` |
+
+- Deleting a user removes all of their data (`ON DELETE CASCADE`).
+- Accounts and categories that still have transactions cannot be deleted directly (`RESTRICT`). The app moves the transactions first.
+- Category names are unique per user and type.
+- The ERD source is `docs/erd.svg`.
+
+## Routes
+
+| Method | Path | Description |
+|---|---|---|
+| GET/POST | `/login` | Sign in |
+| GET/POST | `/register` | Create an account |
+| POST | `/logout` | Sign out |
+| GET | `/prefs?lang=&theme=&back=` | Save language and theme preferences |
+| GET | `/` | Overview |
+| GET | `/analytics` | Analytics |
+| GET | `/transactions` | List, search and filter transactions |
+| GET | `/transactions/export.csv` | CSV of the current filter |
+| POST | `/transactions`, `/transactions/:id`, `/transactions/:id/delete` | Create, update, delete |
+| GET | `/categories`, `/categories/:id` | Category tree and category detail |
+| POST | `/categories`, `/categories/:id`, `/categories/:id/delete` | Create, update, delete |
+| GET/POST | `/accounts`, `/accounts/:id`, `/accounts/:id/delete` | Accounts |
+| GET/POST | `/import` | Fast Budget import page and upload |
+| GET/POST | `/profile`, `/profile/password` | Profile and password |
+| GET | `/admin` | Users list (admins only) |
+
+## Internationalisation
+
+- Strings live in `locales/en.js` and `locales/id.js` as flat `key → text` maps with `{placeholder}` parameters. A `key_one` variant handles singular forms.
+- `helpers/i18n.js` falls back to English for any missing key, so a partial translation never breaks a page.
+- `helpers/format.js` formats numbers, rupiah, compact amounts (`1.2M` / `1,2 jt`), dates and month names for each language. The amount parser accepts both conventions.
+- The language is kept in a `lang` cookie, so it applies on the sign-in page too and survives signing out.
+- Model validation messages are translation keys, translated when they are shown.
+
+**Adding a language:** copy `locales/en.js` to `locales/<code>.js`, translate the values, register it in `helpers/i18n.js`, and add its locale settings to `helpers/format.js`. Optionally, add a default category tree for it in `data/categories.json`.
+
+## Theming
+
+- `public/css/app.css` defines every colour as a CSS variable. The light and dark token sets are separate, each tuned on its own rather than inverted.
+- `<html data-theme="light|dark|system">` is rendered on the server from the `theme` cookie, so pages never flash the wrong theme. `system` follows `prefers-color-scheme`.
+- Charts use the same variables, so switching the theme recolours them instantly without redrawing.
+- The income colour (teal) and expense colour (orange) were checked for colour-blind separation in both themes.
+
+## Security notes
+
+- Passwords are hashed with bcrypt, including the seeded demo accounts.
+- Sessions are regenerated on sign-in. Cookies are `httpOnly` and `SameSite=Lax`.
+- Every read and write of user data is scoped to the signed-in user.
+- Redirect targets (`back`) are limited to paths on the same site.
+- Email uniqueness is checked case-insensitively on sign-up and on profile changes.
+- Secrets belong in `.env`, which git ignores. **Always set `SESSION_SECRET` in production.**
+- Uploaded backups are parsed in memory and never written to disk.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `EADDRINUSE: address already in use :::3000` | Another server is already running. Stop it, or start this one with `PORT=3001 npm start`. |
+| `password authentication failed for user "postgres"` | Update `config/config.json` with your PostgreSQL credentials. |
+| `database "portalDB" does not exist` | Run `npm run db:setup`. |
+| Seeding fails with a foreign-key error | Run `npm run db:reset` to rebuild from scratch. |
+| Import says "not a Fast Budget backup" | Make sure you upload the `.bak` file that Fast Budget's backup feature creates, not an export. |
+| Fonts look different | Inter loads from Google Fonts; offline, the app falls back to your system font. |
+
+## Roadmap
+
+- [ ] Monthly budgets per category with progress
+- [ ] Transfers between accounts
+- [ ] Export back to a Fast Budget `.bak`
+- [ ] Recurring transaction templates
+- [ ] Multiple currencies
+- [ ] Automated tests for `services/analytics.js` and the amount parser
+
+## License
+
+Released under the ISC License (see `package.json`).
+
+Fast Budget is a third-party app. Portal is not affiliated with it; it only reads the backup files that app produces.

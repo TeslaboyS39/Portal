@@ -1,79 +1,79 @@
-<%- include('partials/top', { sub: 'Pola, kebiasaan, dan perbandingan dari transaksimu.' }) %>
+<%- include('partials/top', { sub: t('an.sub') }) %>
 
 <% if (empty) { %>
   <%- include('partials/empty') %>
-<% } else { const d = data; %>
+<% } else { const d = data; const pm = (v) => t('common.perMonth', { amount: F.short(v) }); %>
 
 <div class="grid-2">
   <section class="card">
-    <div class="card-head"><div><h2>Temuan</h2><p class="sub">Dihitung dari periode terpilih.</p></div></div>
+    <div class="card-head"><div><h2><%= t('an.findings') %></h2><p class="sub"><%= t('an.findingsSub') %></p></div></div>
     <div class="card-body">
       <ul class="insights">
         <% for (const s of d.insights) { %><li><%- s %></li><% } %>
-        <% if (!d.insights.length) { %><li>Belum cukup data.</li><% } %>
+        <% if (!d.insights.length) { %><li><%= t('an.notEnough') %></li><% } %>
       </ul>
     </div>
   </section>
   <section class="card">
-    <div class="card-head"><div><h2>Bulan ini</h2><p class="sub"><%= d.projection.label %></p></div></div>
+    <div class="card-head"><div><h2><%= t('an.thisMonth') %></h2><p class="sub"><%= d.projection.label %></p></div></div>
     <div class="card-body" style="padding:14px 0 0">
       <%- include('partials/stats', { items: d.projection.stats }) %>
     </div>
-    <div class="card-foot">Perkiraan kasar: transaksi ≥ 1 jt dihitung apa adanya, sisanya diproyeksikan dari laju harian sejauh ini.</div>
+    <div class="card-foot"><%= t('an.projNote', { big: F.short(1e6) }) %></div>
   </section>
 </div>
 
 <section class="card">
   <div class="card-head">
-    <div><h2>Tagihan rutin vs pengeluaran lain</h2><p class="sub">Terdeteksi otomatis: nominal mirip (±15%) di kategori yang sama, muncul minimal 3 dari 6 bulan terakhir periode.</p></div>
+    <div><h2><%= t('an.splitTitle') %></h2><p class="sub"><%= t('an.splitSub') %></p></div>
   </div>
   <div class="card-body">
-    <div class="split" role="img" aria-label="<%= d.split.parts.map((p) => `${p.label} ${F.short(p.v)} per bulan`).join(', ') %>">
+    <div class="split" role="img" aria-label="<%= d.split.parts.map((p) => `${p.label} ${t('an.perMonth', { amount: F.short(p.v) })}`).join(', ') %>">
       <% for (const p of d.split.parts) { if (p.share <= 0) continue; %>
-        <span class="<%= p.key %>" style="flex:<%= p.share.toFixed(2) %> 1 0" data-tip="<%= p.label %>&#10;<%= F.rp(p.v) %> per bulan&#10;<%= F.pct(p.share) %>"><%= p.share >= 9 ? F.pct(p.share) : '' %></span>
+        <span class="<%= p.key %>" style="flex:<%= p.share.toFixed(2) %> 1 0" data-tip="<%= p.label %>&#10;<%= t('an.perMonth', { amount: F.rp(p.v) }) %>&#10;<%= F.pct(p.share) %>"><%= p.share >= 9 ? F.pct(p.share) : '' %></span>
       <% } %>
     </div>
     <div class="legend">
-      <span><i style="background:var(--out)"></i>Tagihan rutin <b class="num" style="color:var(--ink)"><%= F.short(d.split.parts[0].v) %>/bln</b></span>
-      <span><i style="background:color-mix(in srgb, var(--out) 45%, var(--surface))"></i>Pengeluaran lain <b class="num" style="color:var(--ink)"><%= F.short(d.split.parts[1].v) %>/bln</b></span>
-      <span><i style="background:var(--in)"></i>Sisa <b class="num" style="color:var(--ink)"><%= F.short(d.split.parts[2].v) %>/bln</b></span>
-      <span>Rata-rata <%= d.split.window %>: masuk <%= F.short(d.split.avgIn) %>, keluar <%= F.short(d.split.avgOut) %></span>
+      <span><i style="background:var(--out)"></i><%= t('an.fixed') %> <b class="num" style="color:var(--ink)"><%= pm(d.split.parts[0].v) %></b></span>
+      <span><i style="background:color-mix(in srgb, var(--out) 45%, var(--surface))"></i><%= t('an.var') %> <b class="num" style="color:var(--ink)"><%= pm(d.split.parts[1].v) %></b></span>
+      <span><i style="background:var(--in)"></i><%= t('an.left') %> <b class="num" style="color:var(--ink)"><%= pm(d.split.parts[2].v) %></b></span>
+      <span><%= t('an.avgWindow', { window: d.split.window, in: F.short(d.split.avgIn), out: F.short(d.split.avgOut) }) %></span>
     </div>
   </div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Kategori</th><th>Catatan terakhir</th><th class="n">Nominal biasa</th><th class="n">Muncul</th><th class="n">Terakhir</th></tr></thead>
+      <thead><tr><th><%= t('an.colCategory') %></th><th><%= t('an.colLastNote') %></th><th class="n"><%= t('an.colUsual') %></th><th class="n"><%= t('an.colSeen') %></th><th class="n"><%= t('an.colLast') %></th></tr></thead>
       <tbody>
         <% for (const r of d.recurring) { %>
-          <tr><td><a href="/categories/<%= r.cid %>" style="text-decoration:none"><%= r.c %></a></td><td class="mute"><%= r.note || '—' %></td><td class="n"><%= F.rp(r.amt) %></td><td class="n"><%= r.months %> dari <%= d.recurringWindow %> bln</td><td class="n"><%= r.lastLabel %></td></tr>
+          <tr><td><a href="/categories/<%= r.cid %>" style="text-decoration:none"><%= r.c %></a></td><td class="mute"><%= r.note || '—' %></td><td class="n"><%= F.rp(r.amt) %></td><td class="n"><%= t('an.seenOf', { n: r.months, m: d.recurringWindow }) %></td><td class="n"><%= r.lastLabel %></td></tr>
         <% } %>
-        <% if (!d.recurring.length) { %><tr><td colspan="5" class="mute">Belum ada pola rutin yang terdeteksi di 6 bulan ini.</td></tr><% } %>
+        <% if (!d.recurring.length) { %><tr><td colspan="5" class="mute"><%= t('an.noRecurring') %></td></tr><% } %>
       </tbody>
-      <% if (d.recurring.length) { %><tfoot><tr><td colspan="2">Total per bulan</td><td class="n"><%= F.rp(d.fixed) %></td><td></td><td></td></tr></tfoot><% } %>
+      <% if (d.recurring.length) { %><tfoot><tr><td colspan="2"><%= t('an.totalPerMonth') %></td><td class="n"><%= F.rp(d.fixed) %></td><td></td><td></td></tr></tfoot><% } %>
     </table>
   </div>
 </section>
 
 <section class="card">
   <div class="card-head">
-    <div><h2>Dibanding periode sebelumnya</h2><p class="sub"><%= d.compare ? `${d.compare.label}${d.compare.short ? ` (data sebelumnya cuma ${d.compare.short} bulan)` : ''}. Diurutkan dari perubahan terbesar.` : 'Tidak ada data sebelum periode ini.' %></p></div>
-    <nav class="seg" aria-label="Kelompokkan">
-      <a href="?group=sub" aria-current="<%= group !== 'parent' %>">Subkategori</a>
-      <a href="?group=parent" aria-current="<%= group === 'parent' %>">Induk</a>
+    <div><h2><%= t('an.compare') %></h2><p class="sub"><%= d.compare ? `${d.compare.label}${d.compare.short ? t('an.compareShort', { n: d.compare.short }) : ''}. ${t('an.compareSorted')}` : t('an.noPrev') %></p></div>
+    <nav class="seg" aria-label="<%= t('group.label') %>">
+      <a href="?group=sub" aria-current="<%= group !== 'parent' %>"><%= t('group.sub') %></a>
+      <a href="?group=parent" aria-current="<%= group === 'parent' %>"><%= t('group.parent') %></a>
     </nav>
   </div>
-  <% if (d.compare) { const c = d.compare; const pc = (x) => x == null ? 'baru' : F.pct(x); %>
+  <% if (d.compare) { const c = d.compare; const pc = (x) => x == null ? t('an.isNew') : F.pct(x); %>
   <div class="table-wrap" style="margin-top:12px">
     <table>
-      <thead><tr><th>Kategori</th><th class="n">Sekarang</th><th class="n">Sebelumnya</th><th class="n">Selisih</th><th class="n">Perubahan</th></tr></thead>
+      <thead><tr><th><%= t('an.colCategory') %></th><th class="n"><%= t('an.colNow') %></th><th class="n"><%= t('an.colPrev') %></th><th class="n"><%= t('an.colDiff') %></th><th class="n"><%= t('an.colChange') %></th></tr></thead>
       <tbody>
         <% for (const r of c.rows) { %>
           <tr><td><%= r.c %></td><td class="n"><%= F.rp(r.now) %></td><td class="n mute"><%= F.rp(r.prev) %></td><td class="n <%= r.d > 0 ? 'out' : 'in' %>"><%= r.d > 0 ? '+' : '' %><%= F.short(r.d) %></td><td class="n"><%= pc(r.pct) %></td></tr>
         <% } %>
       </tbody>
       <tfoot>
-        <tr><td>Total pengeluaran</td><td class="n"><%= F.rp(c.exp.now) %></td><td class="n"><%= F.rp(c.exp.prev) %></td><td class="n <%= c.exp.d > 0 ? 'out' : 'in' %>"><%= c.exp.d > 0 ? '+' : '' %><%= F.short(c.exp.d) %></td><td class="n"><%= pc(c.exp.pct) %></td></tr>
-        <tr><td>Total pemasukan</td><td class="n"><%= F.rp(c.inc.now) %></td><td class="n"><%= F.rp(c.inc.prev) %></td><td class="n <%= c.inc.d >= 0 ? 'in' : 'out' %>"><%= c.inc.d > 0 ? '+' : '' %><%= F.short(c.inc.d) %></td><td class="n"><%= pc(c.inc.pct) %></td></tr>
+        <tr><td><%= t('an.totalExp') %></td><td class="n"><%= F.rp(c.exp.now) %></td><td class="n"><%= F.rp(c.exp.prev) %></td><td class="n <%= c.exp.d > 0 ? 'out' : 'in' %>"><%= c.exp.d > 0 ? '+' : '' %><%= F.short(c.exp.d) %></td><td class="n"><%= pc(c.exp.pct) %></td></tr>
+        <tr><td><%= t('an.totalInc') %></td><td class="n"><%= F.rp(c.inc.now) %></td><td class="n"><%= F.rp(c.inc.prev) %></td><td class="n <%= c.inc.d >= 0 ? 'in' : 'out' %>"><%= c.inc.d > 0 ? '+' : '' %><%= F.short(c.inc.d) %></td><td class="n"><%= pc(c.inc.pct) %></td></tr>
       </tfoot>
     </table>
   </div>
@@ -83,28 +83,28 @@
 <div class="grid-2">
   <section class="card">
     <div class="card-head">
-      <div><h2>Tren pengeluaran</h2></div>
-      <div class="legend"><span><i style="background:var(--out)"></i>Pengeluaran</span><span><i class="ln" style="background:var(--ink)"></i>Rata-rata 3 bln</span><span><i class="ln" style="background:var(--in)"></i>Pemasukan rata-rata 3 bln</span></div>
+      <div><h2><%= t('an.trend') %></h2></div>
+      <div class="legend"><span><i style="background:var(--out)"></i><%= t('a.expense') %></span><span><i class="ln" style="background:var(--ink)"></i><%= t('an.ma3') %></span><span><i class="ln" style="background:var(--in)"></i><%= t('an.incMa3') %></span></div>
     </div>
     <div class="card-body"><div class="chart sm" data-chart="<%= JSON.stringify({ kind: 'bars', ...d.trend }) %>"></div></div>
   </section>
   <section class="card">
-    <div class="card-head"><div><h2>Rasio tabungan per bulan</h2><p class="sub">Selisih ÷ pemasukan. Di bawah nol berarti tekor.</p></div></div>
+    <div class="card-head"><div><h2><%= t('an.rateTitle') %></h2><p class="sub"><%= t('an.rateSub') %></p></div></div>
     <div class="card-body"><div class="chart sm" data-chart="<%= JSON.stringify({ kind: 'bars', ...d.rate }) %>"></div></div>
   </section>
 </div>
 
 <section class="card">
   <div class="card-head">
-    <div><h2>Kalender pengeluaran</h2><p class="sub"><%= d.calendar.label %><%= d.calendar.clipped ? ' (maksimal 26 minggu terakhir periode)' : '' %></p></div>
-    <nav class="seg" aria-label="Transaksi besar">
-      <a href="?noBig=0" aria-current="<%= !noBig %>">Semua</a>
-      <a href="?noBig=1" aria-current="<%= noBig %>">Tanpa ≥ 1 jt</a>
+    <div><h2><%= t('an.cal') %></h2><p class="sub"><%= d.calendar.label %><%= d.calendar.clipped ? t('an.calClipped') : '' %></p></div>
+    <nav class="seg" aria-label="<%= t('an.bigLabel') %>">
+      <a href="?noBig=0" aria-current="<%= !noBig %>"><%= t('an.all') %></a>
+      <a href="?noBig=1" aria-current="<%= noBig %>"><%= t('an.noBig', { amount: F.short(1e6) }) %></a>
     </nav>
   </div>
   <div class="card-body">
     <div class="cal">
-      <div class="cal-days"><span></span><span>Sen</span><span></span><span>Rab</span><span></span><span>Jum</span><span></span><span>Min</span></div>
+      <div class="cal-days"><span></span><span><%= F.DAYS[1].slice(0, 3) %></span><span></span><span><%= F.DAYS[3].slice(0, 3) %></span><span></span><span><%= F.DAYS[5].slice(0, 3) %></span><span></span><span><%= F.DAYS[0].slice(0, 3) %></span></div>
       <div class="cal-body">
         <div class="cal-months" style="width:<%= d.calendar.weeks.length * 16 %>px"><% for (const mm of d.calendar.monthMarks) { %><span style="left:<%= mm.w * 16 %>px"><%= mm.label %></span><% } %></div>
         <div class="cal-grid">
@@ -112,29 +112,29 @@
         </div>
       </div>
     </div>
-    <div class="cal-legend" style="margin-top:10px">Sedikit
+    <div class="cal-legend" style="margin-top:10px"><%= t('an.less') %>
       <i style="background:var(--sunken)"></i><% for (const p of [25, 50, 75, 100]) { %><i style="background:color-mix(in srgb, var(--out) <%= 18 + p * 0.82 %>%, var(--sunken))"></i><% } %>
-      Banyak</div>
+      <%= t('an.more') %></div>
   </div>
 </section>
 
 <div class="grid-2">
   <section class="card">
-    <div class="card-head"><div><h2>Rata-rata per hari dalam seminggu</h2><p class="sub">Batang pekat = hari paling boros.</p></div></div>
+    <div class="card-head"><div><h2><%= t('an.dow') %></h2><p class="sub"><%= t('an.dowSub') %></p></div></div>
     <div class="card-body"><div class="chart sm" data-chart="<%= JSON.stringify({ kind: 'bars', ...d.dow }) %>"></div></div>
   </section>
   <section class="card">
-    <div class="card-head"><div><h2>Rata-rata per tanggal</h2><p class="sub">Kelihatan kapan uang paling banyak keluar dalam sebulan.</p></div></div>
+    <div class="card-head"><div><h2><%= t('an.dom') %></h2><p class="sub"><%= t('an.domSub') %></p></div></div>
     <div class="card-body"><div class="chart sm" data-chart="<%= JSON.stringify({ kind: 'bars', ...d.dom }) %>"></div></div>
   </section>
 </div>
 
 <div class="grid-2">
   <section class="card">
-    <div class="card-head"><div><h2>Ukuran transaksi</h2><p class="sub">Banyak transaksi kecil vs sedikit yang besar.</p></div></div>
+    <div class="card-head"><div><h2><%= t('an.sizes') %></h2><p class="sub"><%= t('an.sizesSub') %></p></div></div>
     <div class="table-wrap" style="margin-top:12px">
       <table>
-        <thead><tr><th>Nominal</th><th class="n">Jumlah</th><th class="n">Total</th><th style="width:34%"><span class="hide">Porsi</span></th></tr></thead>
+        <thead><tr><th><%= t('an.colAmount') %></th><th class="n"><%= t('an.colCount') %></th><th class="n"><%= t('common.total') %></th><th style="width:34%"><span class="hide"><%= t('an.colShare') %></span></th></tr></thead>
         <tbody>
           <% for (const b of d.sizes) { %>
             <tr><td style="white-space:nowrap"><%= b.label %></td><td class="n"><%= b.n %> <span class="faint"><%= Math.round(b.nShare) %>%</span></td><td class="n"><%= F.short(b.v) %> <span class="faint"><%= Math.round(b.vShare) %>%</span></td><td><div class="hbar-track"><span class="hbar-fill" style="width:<%= b.w.toFixed(1) %>%"></span></div></td></tr>
@@ -144,11 +144,11 @@
     </div>
   </section>
   <section class="card">
-    <div class="card-head"><div><h2>Kata kunci di catatan</h2><p class="sub">Kata yang paling banyak menyedot uang. Klik untuk melihat transaksinya.</p></div></div>
+    <div class="card-head"><div><h2><%= t('an.words') %></h2><p class="sub"><%= t('an.wordsSub') %></p></div></div>
     <div class="card-body">
       <div class="chips">
         <% for (const w of d.words) { %><a class="chip" href="/transactions?q=<%= encodeURIComponent(w.w) %>&type=expense"><b><%= w.w %></b><span><%= w.n %>× · <%= F.short(w.v) %></span></a><% } %>
-        <% if (!d.words.length) { %><p class="note">Belum ada catatan yang cukup.</p><% } %>
+        <% if (!d.words.length) { %><p class="note"><%= t('an.noWords') %></p><% } %>
       </div>
     </div>
   </section>
@@ -156,15 +156,15 @@
 
 <section class="card">
   <div class="card-head">
-    <div><h2>Tahun ke tahun</h2><p class="sub">Seluruh riwayat, dalam ribu rupiah.</p></div>
-    <div class="seg" role="radiogroup" aria-label="Ukuran" id="yoy-mode">
+    <div><h2><%= t('an.yoy') %></h2><p class="sub"><%= t('an.yoySub') %></p></div>
+    <div class="seg" role="radiogroup" aria-label="<%= t('an.measure') %>" id="yoy-mode">
       <% d.yoy.modes.forEach((m, i) => { %><label><input type="radio" name="yoy" value="<%= m.key %>" <%= i === 0 ? 'checked' : '' %>><span><%= m.label %></span></label><% }) %>
     </div>
   </div>
   <% for (const [i, m] of d.yoy.modes.entries()) { const col = m.key === 'in' ? 'var(--in)' : 'var(--out)'; %>
   <div class="table-wrap" data-yoy="<%= m.key %>" <%= i ? 'hidden' : '' %> style="margin-top:12px">
     <table class="heat">
-      <thead><tr><th>Bulan</th><% for (const y of d.yoy.years) { %><th class="n"><%= y %></th><% } %></tr></thead>
+      <thead><tr><th><%= t('an.colMonth') %></th><% for (const y of d.yoy.years) { %><th class="n"><%= y %></th><% } %></tr></thead>
       <tbody>
         <% for (const r of m.rows) { %>
           <tr><td><%= r.label %></td>
@@ -177,15 +177,15 @@
         <% } %>
       </tbody>
       <tfoot>
-        <tr><td>Total</td><% for (const t of m.totals) { %><td class="n"><%= F.num(t.sum / 1e3) %></td><% } %></tr>
-        <tr><td class="mute" style="font-weight:500">Rata-rata/bln</td><% for (const t of m.totals) { %><td class="n mute" style="font-weight:500"><%= F.num(t.avg / 1e3) %></td><% } %></tr>
+        <tr><td><%= t('common.total') %></td><% for (const tot of m.totals) { %><td class="n"><%= F.num(tot.sum / 1e3) %></td><% } %></tr>
+        <tr><td class="mute" style="font-weight:500"><%= t('an.avgMonth') %></td><% for (const tot of m.totals) { %><td class="n mute" style="font-weight:500"><%= F.num(tot.avg / 1e3) %></td><% } %></tr>
       </tfoot>
     </table>
   </div>
   <% } %>
   <script>
     document.getElementById('yoy-mode').addEventListener('change', (e) => {
-      document.querySelectorAll('[data-yoy]').forEach((t) => { t.hidden = t.dataset.yoy !== e.target.value; });
+      document.querySelectorAll('[data-yoy]').forEach((el) => { el.hidden = el.dataset.yoy !== e.target.value; });
     });
   </script>
 </section>

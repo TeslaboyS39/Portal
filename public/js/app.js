@@ -1,19 +1,29 @@
 // Page behaviour: the transaction dialog, confirm prompts, flash toast,
-// period picker and keyboard shortcut. Server-rendered pages work without it;
-// this only makes them quicker to use.
+// period picker, theme switch and keyboard shortcut. Server-rendered pages
+// work without it; this only makes them quicker to use.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const nf = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+  const LANG = document.documentElement.lang || 'en';
+  const nf = new Intl.NumberFormat(LANG === 'id' ? 'id-ID' : 'en-US', { maximumFractionDigits: 0 });
+  const I18N = window.I18N || {};
+  const tr = (k, p = {}) => (I18N[k] || k).replace(/\{(\w+)\}/g, (m, x) => (p[x] ?? m));
   const pad = (n) => String(n).padStart(2, '0');
   const localInput = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
+  // Same rules as parseAmount in helpers/format.js.
   function parseAmount(input) {
-    let s = String(input ?? '').toLowerCase().replace(/\s|rp/g, '');
+    let s = String(input ?? '').toLowerCase().replace(/\s|rp|idr/g, '');
     let mul = 1;
-    const m = s.match(/(jt|juta|rb|ribu|k)$/);
-    if (m) { mul = m[1].startsWith('j') ? 1e6 : 1e3; s = s.slice(0, -m[1].length); }
-    s = s.replace(/\./g, '').replace(',', '.');
+    const m = s.match(/(juta|jt|ribu|rb|k|mio|mn|m)$/);
+    if (m) { mul = /^(juta|jt|mio|mn|m)$/.test(m[1]) ? 1e6 : 1e3; s = s.slice(0, -m[1].length); }
+    if (!/^[\d.,]+$/.test(s) || !/\d/.test(s)) return NaN;
+    const seps = s.match(/[.,]/g) || [];
+    if (seps.length) {
+      const last = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
+      const thousandsOnly = new Set(seps).size === 1 && (seps.length > 1 || /^\d{3}$/.test(s.slice(last + 1)));
+      s = thousandsOnly ? s.replace(/[.,]/g, '') : s.slice(0, last).replace(/[.,]/g, '') + '.' + s.slice(last + 1);
+    }
     if (!/^\d+(\.\d+)?$/.test(s)) return NaN;
     return Math.round(parseFloat(s) * mul * 100) / 100;
   }
@@ -35,7 +45,7 @@
         const g = document.createElement('optgroup');
         g.label = p.name;
         const self = document.createElement('option');
-        self.value = p.id; self.textContent = p.children.length ? `${p.name} (umum)` : p.name;
+        self.value = p.id; self.textContent = p.children.length ? tr('tx.general', { name: p.name }) : p.name;
         g.appendChild(self);
         for (const c of p.children) {
           const o = document.createElement('option');
@@ -54,7 +64,7 @@
     };
     const updHint = () => {
       const v = parseAmount(amt.value);
-      hint.textContent = !amt.value ? HINT : Number.isNaN(v) ? 'Format nominal belum dikenali' : `= Rp${nf.format(v)}`;
+      hint.textContent = !amt.value ? HINT : Number.isNaN(v) ? tr('tx.amountUnknown') : `= Rp${nf.format(v)}`;
       hint.classList.toggle('bad', !!amt.value && Number.isNaN(v));
     };
 
@@ -64,7 +74,7 @@
     window.openTx = (tx, { duplicate = false } = {}) => {
       const editing = tx && !duplicate;
       form.action = editing ? `/transactions/${tx.id}` : '/transactions';
-      $('#tx-title').textContent = editing ? 'Ubah transaksi' : duplicate ? 'Duplikat transaksi' : 'Transaksi baru';
+      $('#tx-title').textContent = tr(editing ? 'tx.edit' : duplicate ? 'tx.duplicateTitle' : 'tx.new');
       $('#tx-delete').hidden = !editing;
       $('#tx-duplicate').hidden = !editing;
       $('#tx-delete').formAction = editing ? `/transactions/${tx.id}/delete` : '';
@@ -90,7 +100,7 @@
       if (e.submitter?.id === 'tx-delete') return; // handled by the confirm flow
       if (!(parseAmount(amt.value) > 0)) {
         e.preventDefault();
-        hint.textContent = 'Nominal harus angka lebih dari 0';
+        hint.textContent = tr('tx.amountPositive');
         hint.classList.add('bad');
         amt.focus();
       }
@@ -153,7 +163,7 @@
     const [title, ...rest] = msg.split('\n');
     $('#confirm-title').textContent = title;
     $('#confirm-text').textContent = rest.join(' ');
-    $('#confirm-ok').textContent = btn?.dataset.confirmOk || 'Hapus';
+    $('#confirm-ok').textContent = btn?.dataset.confirmOk || tr('common.delete');
     const formEl = e.target;
     btn?.closest('dialog')?.close();
     ask.returnValue = '';
@@ -169,6 +179,17 @@
 
   /* ---------- period picker: custom month range submits on change ---------- */
   $$('[data-autosubmit]').forEach((f) => f.addEventListener('change', () => f.requestSubmit()));
+
+  /* ---------- theme switch: instant, remembered in a cookie (the links also work without JS) ---------- */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-theme-set]');
+    if (!a) return;
+    e.preventDefault();
+    const mode = a.dataset.themeSet;
+    document.documentElement.dataset.theme = mode;
+    document.cookie = `theme=${mode}; path=/; max-age=31536000; samesite=lax`;
+    $('[data-theme-set]').forEach((x) => x.setAttribute('aria-current', String(x.dataset.themeSet === mode)));
+  });
 
   /* ---------- flash toast ---------- */
   const toast = $('#toast');

@@ -13,14 +13,14 @@ function rows(db, sql) {
 }
 
 /** Reads the backup without touching the database; throws if it isn't one. */
-async function readBackup(bytes) {
+async function readBackup(bytes, t = (k) => k) {
   if (!SQL) SQL = await initSqlJs();
   let db;
   try {
     db = new SQL.Database(bytes);
     const tables = rows(db, "select name from sqlite_master where type='table'").map((r) => r.name);
     if (!['income_or_expense', 'categories_table', 'account'].every((n) => tables.includes(n))) {
-      throw new Error('File ini bukan backup Fast Budget');
+      throw new Error(t('imp.notBackup'));
     }
     return {
       accounts: rows(db, 'select _id, name, initial_funds, position from account order by position, _id'),
@@ -28,7 +28,7 @@ async function readBackup(bytes) {
       tx: rows(db, 'select _id, i_e, value, category, account, date, notes, from_or_to from income_or_expense order by date, _id'),
     };
   } catch (e) {
-    if (/file is not a database|malformed/i.test(e.message)) throw new Error('File tidak bisa dibaca sebagai backup Fast Budget');
+    if (/file is not a database|malformed/i.test(e.message)) throw new Error(t('imp.unreadable'));
     throw e;
   } finally {
     db?.close();
@@ -37,8 +37,8 @@ async function readBackup(bytes) {
 
 const typeOf = (flag) => (flag ? 'income' : 'expense');
 
-async function importBackup(UserId, bytes) {
-  const data = await readBackup(bytes);
+async function importBackup(UserId, bytes, t = (k) => k) {
+  const data = await readBackup(bytes, t);
 
   return sequelize.transaction(async (transaction) => {
     const opt = { transaction };
@@ -48,10 +48,10 @@ async function importBackup(UserId, bytes) {
     await Account.destroy({ where: { UserId }, ...opt });
 
     // Accounts
-    const srcAccounts = data.accounts.length ? data.accounts : [{ name: 'Akun utama', initial_funds: 0, position: 0 }];
+    const srcAccounts = data.accounts.length ? data.accounts : [{ name: t('start.mainAccount'), initial_funds: 0, position: 0 }];
     const accByName = new Map();
     for (const [i, a] of srcAccounts.entries()) {
-      const name = String(a.name || `Akun ${i + 1}`).trim();
+      const name = String(a.name || t('imp.accountN', { n: i + 1 })).trim();
       if (accByName.has(name)) continue;
       const acc = await Account.create({ UserId, name, initialBalance: Number(a.initial_funds) || 0, position: i }, opt);
       accByName.set(name, acc.id);
@@ -82,12 +82,13 @@ async function importBackup(UserId, bytes) {
     }
 
     // Transactions
+    const uncategorized = t('imp.uncategorized');
     const now = new Date();
     let created = 0, newCats = 0;
     const batch = [];
     for (const t of data.tx) {
       const type = typeOf(t.i_e);
-      const cname = String(t.category || '(tanpa kategori)').trim();
+      const cname = String(t.category || uncategorized).trim();
       let cid = catId.get(catKey(type, cname));
       if (!cid) {
         const row = await Category.create({ UserId, name: cname, type, ParentId: null, position: 999 }, opt);

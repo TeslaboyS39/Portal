@@ -23,24 +23,24 @@ module.exports = (sequelize, DataTypes) => {
     email: {
       type: DataTypes.STRING,
       allowNull: false,
-      unique: { msg: 'Email sudah terdaftar' },
+      unique: { msg: 'val.emailTaken' },
       validate: {
-        notNull: { msg: 'Email wajib diisi' },
-        notEmpty: { msg: 'Email wajib diisi' },
-        isEmail: { msg: 'Format email tidak valid' },
+        notNull: { msg: 'val.emailRequired' },
+        notEmpty: { msg: 'val.emailRequired' },
+        isEmail: { msg: 'val.emailFormat' },
       },
     },
     password: {
       type: DataTypes.STRING,
       allowNull: false,
       validate: {
-        notNull: { msg: 'Password wajib diisi' },
-        len: { args: [6, 72], msg: 'Password minimal 6 karakter' },
+        notNull: { msg: 'val.passwordRequired' },
+        len: { args: [6, 72], msg: 'val.passwordLength' },
       },
     },
     name: {
       type: DataTypes.STRING,
-      validate: { len: { args: [0, 80], msg: 'Nama maksimal 80 karakter' } },
+      validate: { len: { args: [0, 80], msg: 'val.nameLength' } },
     },
     role: { type: DataTypes.STRING, defaultValue: 'user' },
   }, {

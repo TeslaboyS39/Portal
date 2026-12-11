@@ -1,19 +1,18 @@
 <div class="periodbar">
-  <nav class="seg" aria-label="Periode">
+  <nav class="seg" aria-label="<%= t('period.label') %>">
     <% for (const [k, label] of P.presets) { %>
       <a href="?<%= new URLSearchParams({ ...Object.fromEntries(Object.entries(locals.keepQuery || {}).filter(([, v]) => v)), preset: k }) %>" aria-current="<%= P.preset === k %>"><%= label %></a>
     <% } %>
   </nav>
   <form class="range" method="get" data-autosubmit>
     <% for (const [k, v] of Object.entries(locals.keepQuery || {})) { if (v) { %><input type="hidden" name="<%= k %>" value="<%= v %>"><% } } %>
-    <label class="hide" for="p-from">Dari</label>
-    <select id="p-from" name="from" aria-label="Dari bulan">
+    <select id="p-from" name="from" aria-label="<%= t('period.from') %>">
       <% for (const o of P.options) { %><option value="<%= o.value %>" <%= o.value === P.from ? 'selected' : '' %>><%= o.label %></option><% } %>
     </select>
     <span class="mute">–</span>
-    <select name="to" aria-label="Sampai bulan">
+    <select name="to" aria-label="<%= t('period.to') %>">
       <% for (const o of P.options) { %><option value="<%= o.value %>" <%= o.value === P.to ? 'selected' : '' %>><%= o.label %></option><% } %>
     </select>
-    <noscript><button type="submit" class="sm">Terapkan</button></noscript>
+    <noscript><button type="submit" class="sm"><%= t('period.apply') %></button></noscript>
   </form>
 </div>

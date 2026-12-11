@@ -25,11 +25,11 @@ function requireAuth(req, res, next) {
 
 function requireAdmin(req, res, next) {
   if (!req.user) return res.redirect('/login');
-  if (req.user.role !== 'admin') return res.status(403).render('error', { title: 'Tidak ada akses', message: 'Halaman ini khusus admin.' });
+  if (req.user.role !== 'admin') return res.status(403).render('error', { title: req.t('err.forbidden'), message: req.t('err.forbiddenText') });
   next();
 }
 
-/** One-shot messages that survive a redirect: req.flash('Tersimpan'). */
+/** One-shot messages that survive a redirect: req.flash(req.t('flash.profileSaved')). */
 function flash(req, res, next) {
   res.locals.flash = req.session.flash || null;
   delete req.session.flash;

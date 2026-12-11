@@ -1,0 +1,13 @@
+<% const back = encodeURIComponent(originalUrl); %>
+<div class="prefs <%= locals.cls || '' %>">
+  <div class="seg seg-icons" role="group" aria-label="<%= t('prefs.theme') %>">
+    <% for (const [k, ic] of [['light', 'sun'], ['dark', 'moon'], ['system', 'monitor']]) { %>
+      <a href="/prefs?theme=<%= k %>&amp;back=<%= back %>" data-theme-set="<%= k %>" aria-current="<%= theme === k %>" title="<%= t('prefs.' + k) %>" aria-label="<%= t('prefs.' + k) %>"><%- icon(ic) %></a>
+    <% } %>
+  </div>
+  <div class="seg" role="group" aria-label="<%= t('prefs.language') %>">
+    <% for (const l of langs) { %>
+      <a href="/prefs?lang=<%= l %>&amp;back=<%= back %>" aria-current="<%= lang === l %>" lang="<%= l %>" title="<%= l === 'en' ? 'English' : 'Bahasa Indonesia' %>"><%= l.toUpperCase() %></a>
+    <% } %>
+  </div>
+</div>

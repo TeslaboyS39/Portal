@@ -9,13 +9,13 @@ if (process.env.SMTP_USER && process.env.SMTP_PASS) {
   });
 }
 
-async function sendWelcomeEmail(user) {
+async function sendWelcomeEmail(user, t) {
   if (!transporter) return;
   await transporter.sendMail({
     from: process.env.SMTP_USER,
     to: user.email,
-    subject: 'Selamat datang di Portal',
-    text: `Halo ${user.displayName}, akun Portal kamu sudah aktif. Selamat mengatur keuangan!`,
+    subject: t('mail.subject'),
+    text: t('mail.text', { name: user.displayName }),
   });
 }
 

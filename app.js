@@ -3,7 +3,7 @@ const path = require('path');
 const express = require('express');
 const session = require('express-session');
 const { attachUser, flash } = require('./middlewares/auth');
-const F = require('./helpers/format');
+const { prefs, setPrefs } = require('./middlewares/prefs');
 const { icon } = require('./helpers/icons');
 
 const app = express();
@@ -21,8 +21,8 @@ app.use(session({
   cookie: { httpOnly: true, sameSite: 'lax', maxAge: 1000 * 60 * 60 * 24 * 14 },
 }));
 
+app.use(prefs);
 app.use((req, res, next) => {
-  res.locals.F = F;
   res.locals.icon = icon;
   res.locals.path = req.path;
   res.locals.originalUrl = req.originalUrl;
@@ -30,15 +30,17 @@ app.use((req, res, next) => {
 });
 app.use(flash);
 app.use(attachUser);
+app.get('/prefs', setPrefs);
 app.use(require('./routes'));
 
-app.use((req, res) => res.status(404).render('error', { title: 'Halaman tidak ditemukan', message: 'Alamat yang kamu buka tidak ada.' }));
+app.use((req, res) => res.status(404).render('error', { title: req.t('err.notFound'), message: req.t('err.notFoundText') }));
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(500).render('error', { title: 'Terjadi kesalahan', message: 'Ada yang salah di server. Coba lagi sebentar.' });
+  const t = req.t || ((k) => k);
+  res.status(500).render('error', { title: t('err.server'), message: t('err.serverText') });
 });
 
 app.listen(port, () => {
-  console.log(`Portal berjalan di http://localhost:${port}`);
+  console.log(`Portal running at http://localhost:${port}`);
 });

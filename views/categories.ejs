@@ -1,28 +1,28 @@
-<%- include('partials/top', { sub: 'Nominal = total di periode terpilih. Mengganti nama kategori ikut berlaku untuk semua transaksinya.' }) %>
+<%- include('partials/top', { sub: t('cat.sub') }) %>
 
 <div class="grid-2">
   <% for (const g of groups) { %>
   <section class="card">
     <div class="card-head" style="padding-bottom:14px">
-      <div><h2><%= g.label %></h2><p class="sub"><%= g.parents.length %> kategori induk</p></div>
-      <button type="button" class="sm" data-open="#dlg-cat-new" data-fill="<%= JSON.stringify({ title: `Kategori induk baru (${g.label.toLowerCase()})`, type: g.type, ParentId: '' }) %>"><%- icon('plus') %>Kategori induk</button>
+      <div><h2><%= g.label %></h2><p class="sub"><%= t('cat.parents', { n: g.parents.length }) %></p></div>
+      <button type="button" class="sm" data-open="#dlg-cat-new" data-fill="<%= JSON.stringify({ title: t('cat.newParentTitle', { type: g.label.toLowerCase() }), type: g.type, ParentId: '' }) %>"><%- icon('plus') %><%= t('cat.newParent') %></button>
     </div>
     <% for (const p of g.parents) { %>
       <div class="cat-group">
         <div class="cat-row parent">
-          <a class="cat-name" href="/categories/<%= p.id %>"><span><%= p.name %></span><% if (p.own.count) { %><span class="small faint"><%= p.own.count %> trx langsung</span><% } %></a>
+          <a class="cat-name" href="/categories/<%= p.id %>"><span><%= p.name %></span><% if (p.own.count) { %><span class="small faint"><%= t('cat.direct', { n: p.own.count }) %></span><% } %></a>
           <span class="cat-total"><%= p.total ? F.short(p.total) : '·' %></span>
           <span class="cat-actions">
-            <button type="button" class="ghost sm" data-open="#dlg-cat-new" data-fill="<%= JSON.stringify({ title: `Subkategori baru di ${p.name}`, type: g.type, ParentId: p.id }) %>" aria-label="Tambah subkategori di <%= p.name %>"><%- icon('plus') %></button>
-            <button type="button" class="ghost sm" data-open="#dlg-cat-edit" data-fill="<%= JSON.stringify({ action: `/categories/${p.id}`, delAction: `/categories/${p.id}/delete`, id: p.id, type: g.type, name: p.name, parent: '', isParent: true, count: p.own.count, kids: p.children.length }) %>" aria-label="Ubah <%= p.name %>"><%- icon('edit') %></button>
+            <button type="button" class="ghost sm" data-open="#dlg-cat-new" data-fill="<%= JSON.stringify({ title: t('cat.newSubTitle', { name: p.name }), type: g.type, ParentId: p.id }) %>" aria-label="<%= t('cat.addSub', { name: p.name }) %>"><%- icon('plus') %></button>
+            <button type="button" class="ghost sm" data-open="#dlg-cat-edit" data-fill="<%= JSON.stringify({ action: `/categories/${p.id}`, delAction: `/categories/${p.id}/delete`, id: p.id, type: g.type, name: p.name, parent: '', isParent: true, count: p.own.count, kids: p.children.length }) %>" aria-label="<%= t('common.edit', { name: p.name }) %>"><%- icon('edit') %></button>
           </span>
         </div>
         <% for (const c of p.children) { %>
           <div class="cat-row child">
-            <a class="cat-name" href="/categories/<%= c.id %>"><span><%= c.name %></span><span class="small faint"><%= c.count %> trx</span></a>
+            <a class="cat-name" href="/categories/<%= c.id %>"><span><%= c.name %></span><span class="small faint"><%= t('cat.trx', { n: c.count }) %></span></a>
             <span class="cat-total"><%= c.total ? F.short(c.total) : '·' %></span>
             <span class="cat-actions">
-              <button type="button" class="ghost sm" data-open="#dlg-cat-edit" data-fill="<%= JSON.stringify({ action: `/categories/${c.id}`, delAction: `/categories/${c.id}/delete`, id: c.id, type: g.type, name: c.name, parent: p.id, isParent: false, count: c.count, kids: 0 }) %>" aria-label="Ubah <%= c.name %>"><%- icon('edit') %></button>
+              <button type="button" class="ghost sm" data-open="#dlg-cat-edit" data-fill="<%= JSON.stringify({ action: `/categories/${c.id}`, delAction: `/categories/${c.id}/delete`, id: c.id, type: g.type, name: c.name, parent: p.id, isParent: false, count: c.count, kids: 0 }) %>" aria-label="<%= t('common.edit', { name: c.name }) %>"><%- icon('edit') %></button>
             </span>
           </div>
         <% } %>
@@ -36,9 +36,9 @@
   <form method="post" action="/categories">
     <input type="hidden" name="type" data-field="type">
     <input type="hidden" name="ParentId" data-field="ParentId">
-    <div class="dlg-head"><h2 id="cat-new-title" data-field="title">Kategori baru</h2></div>
-    <div class="dlg-body"><label class="field">Nama<input name="name" required maxlength="80" autocomplete="off"></label></div>
-    <div class="dlg-foot" style="justify-content:flex-end"><button type="button" data-close>Batal</button><button class="primary" type="submit">Simpan</button></div>
+    <div class="dlg-head"><h2 id="cat-new-title" data-field="title"><%= t('cat.new') %></h2></div>
+    <div class="dlg-body"><label class="field"><%= t('cat.name') %><input name="name" required maxlength="80" autocomplete="off"></label></div>
+    <div class="dlg-foot" style="justify-content:flex-end"><button type="button" data-close><%= t('common.cancel') %></button><button class="primary" type="submit"><%= t('common.save') %></button></div>
   </form>
 </dialog>
 
@@ -46,46 +46,49 @@
 <% const allCats = groups.flatMap((g) => g.parents.flatMap((p) => [{ id: p.id, name: p.name, type: g.type }, ...p.children.map((c) => ({ id: c.id, name: `${p.name} › ${c.name}`, type: g.type }))])); %>
 <dialog id="dlg-cat-edit" aria-labelledby="cat-edit-title">
   <form method="post" data-field="action">
-    <div class="dlg-head"><h2 id="cat-edit-title">Ubah kategori</h2></div>
+    <div class="dlg-head"><h2 id="cat-edit-title"><%= t('cat.editTitle') %></h2></div>
     <div class="dlg-body">
-      <label class="field">Nama<input name="name" data-field="name" required maxlength="80" autocomplete="off"></label>
-      <label class="field" id="cat-parent-wrap">Kategori induk
+      <label class="field"><%= t('cat.name') %><input name="name" data-field="name" required maxlength="80" autocomplete="off"></label>
+      <label class="field" id="cat-parent-wrap"><%= t('cat.parent') %>
         <select name="ParentId" data-field="parent">
           <% for (const p of allParents) { %><option value="<%= p.id %>" data-type="<%= p.type %>"><%= p.name %></option><% } %>
         </select>
       </label>
     </div>
-    <div class="dlg-foot" style="justify-content:flex-end"><button type="button" data-close>Batal</button><button class="primary" type="submit">Simpan</button></div>
+    <div class="dlg-foot" style="justify-content:flex-end"><button type="button" data-close><%= t('common.cancel') %></button><button class="primary" type="submit"><%= t('common.save') %></button></div>
   </form>
   <form method="post" data-field="delAction" class="dlg-body danger-zone" style="background:var(--surface)">
     <p class="note" id="cat-del-info"></p>
-    <label class="field" id="cat-move-wrap">Pindahkan transaksinya ke
+    <label class="field" id="cat-move-wrap"><%= t('cat.moveTo') %>
       <select name="moveTo" id="cat-move">
         <% for (const c of allCats) { %><option value="<%= c.id %>" data-type="<%= c.type %>"><%= c.name %></option><% } %>
       </select>
     </label>
-    <div><button type="submit" class="danger sm" id="cat-del" data-confirm="Hapus kategori ini?&#10;Transaksinya dipindahkan ke kategori yang kamu pilih.">Hapus kategori</button></div>
+    <div><button type="submit" class="danger sm" id="cat-del" data-confirm="<%= t('cat.deleteConfirm') %>"><%= t('cat.delete') %></button></div>
   </form>
 </dialog>
 <script>
-  document.getElementById('dlg-cat-edit').addEventListener('filled', (e) => {
-    const v = e.detail;
-    const pick = (sel, ok) => { let first = null; for (const o of sel.options) { o.hidden = o.disabled = !ok(o); if (!o.hidden && !first) first = o; } return first; };
-    const parentSel = document.querySelector('#dlg-cat-edit [data-field="parent"]');
-    document.getElementById('cat-parent-wrap').hidden = v.isParent;
-    parentSel.disabled = v.isParent;
-    if (!v.isParent) { pick(parentSel, (o) => o.dataset.type === v.type); parentSel.value = v.parent; }
-    const move = document.getElementById('cat-move');
-    const first = pick(move, (o) => o.dataset.type === v.type && +o.value !== v.id);
-    if (first) move.value = first.value;
-    document.getElementById('cat-move-wrap').hidden = !v.count || !!v.kids;
-    move.disabled = !v.count;
-    const del = document.getElementById('cat-del');
-    del.disabled = !!v.kids;
-    document.getElementById('cat-del-info').textContent = v.kids
-      ? `Hapus atau pindahkan dulu ${v.kids} subkategorinya sebelum menghapus ${v.name}.`
-      : v.count ? `Dipakai ${v.count} transaksi. Transaksinya akan dipindahkan ke kategori yang kamu pilih.` : 'Belum dipakai transaksi mana pun.';
-  });
+  (() => {
+    const T = <%- JSON.stringify({ kids: t('cat.kidsFirst'), used: t('cat.usedBy'), usedOne: t('cat.usedBy', { n: 1 }), unused: t('cat.unused') }).replace(/</g, '\\u003c') %>;
+    const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (v[k] ?? m));
+    document.getElementById('dlg-cat-edit').addEventListener('filled', (e) => {
+      const v = e.detail;
+      const pick = (sel, ok) => { let first = null; for (const o of sel.options) { o.hidden = o.disabled = !ok(o); if (!o.hidden && !first) first = o; } return first; };
+      const parentSel = document.querySelector('#dlg-cat-edit [data-field="parent"]');
+      document.getElementById('cat-parent-wrap').hidden = v.isParent;
+      parentSel.disabled = v.isParent;
+      if (!v.isParent) { pick(parentSel, (o) => o.dataset.type === v.type); parentSel.value = v.parent; }
+      const move = document.getElementById('cat-move');
+      const first = pick(move, (o) => o.dataset.type === v.type && +o.value !== v.id);
+      if (first) move.value = first.value;
+      document.getElementById('cat-move-wrap').hidden = !v.count || !!v.kids;
+      move.disabled = !v.count;
+      document.getElementById('cat-del').disabled = !!v.kids;
+      document.getElementById('cat-del-info').textContent = v.kids
+        ? fill(T.kids, { n: v.kids, name: v.name })
+        : v.count ? (v.count === 1 ? T.usedOne : fill(T.used, { n: v.count })) : T.unused;
+    });
+  })();
 </script>
 
 <%- include('partials/bottom') %>

@@ -14,7 +14,7 @@ module.exports = (sequelize, DataTypes) => {
     name: {
       type: DataTypes.STRING,
       allowNull: false,
-      validate: { notEmpty: { msg: 'Nama akun wajib diisi' } },
+      validate: { notEmpty: { msg: 'val.accountName' } },
     },
     accountNumber: DataTypes.STRING,
     initialBalance: {
