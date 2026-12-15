@@ -6,6 +6,8 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       Account.belongsTo(models.User);
       Account.hasMany(models.Transaction);
+      Account.hasMany(models.Transfer, { as: 'transfersOut', foreignKey: 'FromAccountId' });
+      Account.hasMany(models.Transfer, { as: 'transfersIn', foreignKey: 'ToAccountId' });
     }
   }
 

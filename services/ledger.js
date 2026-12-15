@@ -1,14 +1,17 @@
 // Loads one user's accounts, categories and transactions and shapes them into
 // the in-memory ledger every page reads from: per-month totals, running
 // balance and a flat transaction list with category and parent names.
-const { Account, Category, Transaction } = require('../models');
+// Transfers move money between accounts: they change each account's balance
+// but not the total, and are never counted as income or expense.
+const { Account, Category, Transaction, Transfer } = require('../models');
 const { monthKey, dayKey } = require('../helpers/format');
 
 async function loadLedger(UserId) {
-  const [accounts, categories, rows] = await Promise.all([
+  const [accounts, categories, rows, transferRows] = await Promise.all([
     Account.findAll({ where: { UserId }, order: [['position', 'ASC'], ['id', 'ASC']] }),
     Category.findAll({ where: { UserId }, order: [['type', 'ASC'], ['position', 'ASC'], ['name', 'ASC']] }),
     Transaction.findAll({ where: { UserId }, order: [['date', 'ASC'], ['id', 'ASC']], raw: true }),
+    Transfer.findAll({ where: { UserId }, order: [['date', 'DESC'], ['id', 'DESC']], raw: true }),
   ]);
 
   const catById = new Map(categories.map((c) => [c.id, c]));
@@ -54,6 +57,24 @@ async function loadLedger(UserId) {
     pm[t.m][t.ie ? 'i' : 'o'] += t.v;
     accBal.set(t.aid, (accBal.get(t.aid) || 0) + signedV);
   }
+  const transfers = transferRows.map((r) => {
+    const dt = new Date(r.date);
+    const v = Number(r.amount) || 0;
+    accBal.set(r.FromAccountId, (accBal.get(r.FromAccountId) || 0) - v);
+    accBal.set(r.ToAccountId, (accBal.get(r.ToAccountId) || 0) + v);
+    return {
+      id: r.id,
+      v,
+      from: r.FromAccountId,
+      to: r.ToAccountId,
+      fromName: accById.get(r.FromAccountId)?.name || '—',
+      toName: accById.get(r.ToAccountId)?.name || '—',
+      dt,
+      m: monthKey(dt),
+      n: r.note || '',
+    };
+  });
+
   const bal = {};
   let running = initial;
   for (const m of months) {
@@ -67,6 +88,7 @@ async function loadLedger(UserId) {
     catById,
     tx,
     byId: new Map(tx.map((t) => [t.id, t])),
+    transfers,
     initial,
     months,
     pm,

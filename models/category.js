@@ -8,6 +8,7 @@ module.exports = (sequelize, DataTypes) => {
       Category.belongsTo(Category, { as: 'parent', foreignKey: 'ParentId' });
       Category.hasMany(Category, { as: 'children', foreignKey: 'ParentId' });
       Category.hasMany(models.Transaction);
+      Category.hasOne(models.Budget);
     }
   }
 

@@ -1,0 +1,150 @@
+<%
+  const R = report;
+  const statusLabel = { over: t('bud.over'), near: t('bud.near'), pace: t('bud.pace'), ok: t('bud.ok') };
+  const catOptions = dialog.cats.expense.flatMap((p) => [
+    { id: p.id, name: p.children.length ? t('bud.wholeParent', { name: p.name }) : p.name },
+    ...p.children.map((c) => ({ id: c.id, name: `${p.name} › ${c.name}` })),
+  ]);
+  const newFill = (cid, amount) => JSON.stringify({ action: '/budgets', title: t('bud.new'), CategoryId: cid ?? '', amount: amount ? F.num(amount) : '', delHidden: true, current: null });
+  const elapsedPct = R.isCurrent ? (100 * (new Date().getDate() - 0.5)) / new Date(+R.month.slice(0, 4), +R.month.slice(5), 0).getDate() : null;
+%>
+<%- include('partials/top', { sub: t('bud.sub') }) %>
+
+<div class="toolbar">
+  <nav class="monthnav" aria-label="<%= t('bud.monthNav') %>">
+    <a class="btn ghost sm" href="?m=<%= R.prev %>" aria-label="<%= t('bud.prevMonth') %>"><%- icon('chevronLeft') %></a>
+    <b><%= F.monthLong(R.month) %></b>
+    <a class="btn ghost sm" href="?m=<%= R.next %>" aria-label="<%= t('bud.nextMonth') %>"><%- icon('chevronRight') %></a>
+    <% if (!R.isCurrent) { %><a class="small mute" href="/budgets"><%= t('bud.thisMonth') %></a><% } %>
+  </nav>
+  <button type="button" data-open="#dlg-bud" data-fill="<%= newFill() %>"><%- icon('plus') %><%= t('bud.new') %></button>
+</div>
+
+<% if (!R.rows.length) { %>
+  <section class="card">
+    <div class="empty">
+      <h2><%= t('bud.emptyTitle') %></h2>
+      <p><%= t('bud.emptyText') %></p>
+      <div class="actions"><button type="button" class="primary" data-open="#dlg-bud" data-fill="<%= newFill() %>"><%- icon('plus') %><%= t('bud.new') %></button></div>
+    </div>
+  </section>
+<% } else { %>
+
+<section class="card">
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-label"><%= t('bud.budgeted') %></div>
+      <div class="kpi-value"><%= F.rp(R.totals.amount) %></div>
+      <div class="kpi-note"><%= t('bud.count', { n: R.rows.length }) %></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label"><i style="background:var(--out)"></i><%= t('bud.spent') %></div>
+      <div class="kpi-value"><%= F.rp(R.totals.spent) %></div>
+      <div class="kpi-note"><%= t('bud.ofBudget', { pct: F.pct(R.totals.pct * 100) }) %></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label"><%= R.totals.left < 0 ? t('bud.overBy') : t('bud.left') %></div>
+      <div class="kpi-value <%= R.totals.left < 0 ? 'out' : '' %>"><%= F.rp(Math.abs(R.totals.left)) %></div>
+      <div class="kpi-note"><%= R.isCurrent ? t('bud.daysLeft', { n: R.daysLeft }) : R.month < F.monthKey(new Date()) ? t('bud.closed') : t('bud.upcoming') %></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label"><%= t('bud.perDay') %></div>
+      <div class="kpi-value"><%= R.isCurrent ? F.rp(R.perDay) : '—' %></div>
+      <div class="kpi-note"><%= R.isCurrent ? t('bud.perDayNote') : t('bud.perDayOnly') %></div>
+    </div>
+  </div>
+  <div class="card-foot" style="border-top:1px solid var(--line-2)">
+    <div class="meter lg <%= R.totals.left < 0 ? 'over' : R.totals.pct >= 0.8 ? 'near' : 'ok' %>">
+      <span style="width:<%= Math.min(100, R.totals.pct * 100).toFixed(1) %>%"></span>
+      <% if (elapsedPct != null) { %><i class="meter-today" style="left:<%= elapsedPct.toFixed(1) %>%" title="<%= t('bud.todayMark') %>"></i><% } %>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head" style="padding-bottom:6px">
+    <div><h2><%= t('bud.listTitle') %></h2><p class="sub"><%= R.isCurrent ? t('bud.listSubCurrent') : t('bud.listSub') %></p></div>
+  </div>
+  <div class="budgets">
+    <% for (const b of R.rows) { %>
+      <div class="budget">
+        <div class="budget-top">
+          <a class="budget-name" href="/categories/<%= b.CategoryId %>">
+            <% if (b.parentName) { %><span class="faint"><%= b.parentName %> › </span><% } %><%= b.name %><% if (b.isParent) { %> <span class="small faint"><%= t('bud.inclSubs') %></span><% } %>
+          </a>
+          <span class="pill status-<%= b.status %>"><%= statusLabel[b.status] %></span>
+          <button type="button" class="ghost sm" aria-label="<%= t('common.edit', { name: b.name }) %>" data-open="#dlg-bud" data-fill="<%= JSON.stringify({ action: `/budgets/${b.id}`, delAction: `/budgets/${b.id}/delete`, title: t('bud.editTitle', { name: b.name }), CategoryId: b.CategoryId, amount: F.num(b.amount), delHidden: false, current: b.CategoryId }) %>"><%- icon('edit') %></button>
+        </div>
+        <div class="meter <%= b.status %>" data-tip="<%= t('bud.tip', { spent: F.rp(b.spent), amount: F.rp(b.amount), pct: F.pct(b.pct * 100) }) %>">
+          <span style="width:<%= Math.min(100, b.pct * 100).toFixed(1) %>%"></span>
+          <% if (elapsedPct != null) { %><i class="meter-today" style="left:<%= elapsedPct.toFixed(1) %>%"></i><% } %>
+        </div>
+        <div class="budget-figs">
+          <span><b class="num"><%= F.rp(b.spent) %></b> <span class="mute"><%= t('bud.of', { amount: F.rp(b.amount) }) %></span></span>
+          <span class="num <%= b.left < 0 ? 'out' : '' %>"><%= b.left < 0 ? t('bud.overAmount', { amount: F.rp(-b.left) }) : t('bud.leftAmount', { amount: F.rp(b.left) }) %></span>
+        </div>
+        <div class="budget-meta small mute">
+          <span><%= t('common.txCount', { n: b.n }) %></span>
+          <span><%= t('bud.avg3', { amount: F.short(b.avg3) }) %></span>
+          <% if (R.isCurrent && b.spent > 0) { %><span class="<%= b.projected > b.amount ? 'out' : '' %>"><%= t('bud.projected', { amount: F.short(b.projected) }) %></span><% } %>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</section>
+<% } %>
+
+<% if (R.unbudgeted > 0) { %>
+<section class="card">
+  <div class="card-head" style="padding-bottom:6px">
+    <div><h2><%= t('bud.looseTitle') %></h2><p class="sub"><%= t('bud.looseSub', { amount: F.rp(R.unbudgeted), month: F.monthLong(R.month) }) %></p></div>
+  </div>
+  <div class="loose">
+    <% for (const l of R.loose) { %>
+      <div class="loose-row">
+        <a href="/categories/<%= l.id %>"><%= l.name %></a>
+        <span class="num"><%= F.rp(l.v) %></span>
+        <% if (!taken.includes(l.id)) { %><button type="button" class="ghost sm" data-open="#dlg-bud" data-fill="<%= newFill(l.id, Math.ceil(l.v / 50000) * 50000) %>"><%- icon('plus') %><%= t('bud.setBudget') %></button><% } else { %><span></span><% } %>
+      </div>
+    <% } %>
+  </div>
+</section>
+<% } %>
+
+<dialog id="dlg-bud" aria-labelledby="bud-title">
+  <form method="post" data-field="action">
+    <input type="hidden" name="back" value="<%= originalUrl %>">
+    <div class="dlg-head"><h2 id="bud-title" data-field="title"><%= t('bud.new') %></h2></div>
+    <div class="dlg-body">
+      <label class="field"><%= t('tx.category') %>
+        <select name="CategoryId" data-field="CategoryId" id="bud-cat" required>
+          <option value="" disabled><%= t('bud.pickCategory') %></option>
+          <% for (const o of catOptions) { %><option value="<%= o.id %>"><%= o.name %></option><% } %>
+        </select>
+      </label>
+      <label class="field"><%= t('bud.monthlyLimit') %>
+        <input name="amount" data-field="amount" class="amount-input" inputmode="decimal" placeholder="0" required autocomplete="off">
+        <span class="field-hint"><%= t('bud.limitHint') %></span>
+      </label>
+    </div>
+    <div class="dlg-foot" style="justify-content:flex-end"><button type="button" data-close><%= t('common.cancel') %></button><button class="primary" type="submit"><%= t('common.save') %></button></div>
+  </form>
+  <form method="post" data-field="delAction" class="dlg-body danger-zone" id="bud-del">
+    <input type="hidden" name="back" value="<%= originalUrl %>">
+    <div><button type="submit" class="danger sm" data-confirm="<%= t('bud.deleteConfirm') %>"><%= t('bud.delete') %></button></div>
+  </form>
+</dialog>
+<script>
+  (() => {
+    const taken = new Set(<%- JSON.stringify(taken) %>);
+    document.getElementById('dlg-bud').addEventListener('filled', (e) => {
+      const v = e.detail;
+      const sel = document.getElementById('bud-cat');
+      for (const o of sel.options) if (o.value) o.disabled = taken.has(+o.value) && +o.value !== v.current;
+      if (!v.CategoryId) sel.value = '';
+      document.getElementById('bud-del').hidden = !!v.delHidden;
+    });
+  })();
+</script>
+
+<%- include('partials/bottom') %>

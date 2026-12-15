@@ -9,12 +9,20 @@ const Acc = require('../controllers/accountController');
 const Import = require('../controllers/importController');
 const Profile = require('../controllers/profileController');
 const Admin = require('../controllers/adminController');
+const Transfer = require('../controllers/transferController');
+const Budget = require('../controllers/budgetController');
+const Goal = require('../controllers/goalController');
+const Password = require('../controllers/passwordController');
 
 router.get('/login', Auth.showLogin);
 router.post('/login', Auth.login);
 router.get('/register', Auth.showRegister);
 router.post('/register', Auth.register);
 router.post('/logout', Auth.logout);
+router.get('/forgot', Password.showForgot);
+router.post('/forgot', Password.forgot);
+router.get('/reset/:token', Password.showReset);
+router.post('/reset/:token', Password.reset);
 
 router.use(requireAuth);
 
@@ -37,6 +45,21 @@ router.get('/accounts', Acc.list);
 router.post('/accounts', Acc.create);
 router.post('/accounts/:id', Acc.update);
 router.post('/accounts/:id/delete', Acc.destroy);
+
+router.post('/transfers', Transfer.create);
+router.post('/transfers/:id', Transfer.update);
+router.post('/transfers/:id/delete', Transfer.destroy);
+
+router.get('/budgets', Budget.list);
+router.post('/budgets', Budget.create);
+router.post('/budgets/:id', Budget.update);
+router.post('/budgets/:id/delete', Budget.destroy);
+
+router.get('/goals', Goal.list);
+router.post('/goals', Goal.create);
+router.post('/goals/:id', Goal.update);
+router.post('/goals/:id/money', Goal.money);
+router.post('/goals/:id/delete', Goal.destroy);
 
 router.get('/import', Import.show);
 router.post('/import', express.raw({ type: 'application/octet-stream', limit: '60mb' }), Import.upload);

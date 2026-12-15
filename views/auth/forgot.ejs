@@ -1,0 +1,24 @@
+<%- include('../partials/head') %>
+<body>
+<div class="auth">
+  <%- include('../partials/auth-aside') %>
+  <main class="auth-panel">
+    <%- include('../partials/prefs', { cls: 'auth-prefs' }) %>
+    <div class="auth-card">
+      <div><h1><%= t('auth.forgotTitle') %></h1><p class="mute" style="margin-top:6px"><%= t('auth.forgotText') %></p></div>
+      <% if (sent) { %>
+        <p class="notice" role="status"><%= t('auth.forgotSent', { email }) %></p>
+        <p class="small mute"><%= t('auth.forgotSentHint') %></p>
+        <a class="btn" href="/login"><%= t('auth.backToLogin') %></a>
+      <% } else { %>
+        <form method="post" action="/forgot">
+          <label class="field"><%= t('auth.email') %><input name="email" type="email" value="<%= email %>" required autofocus autocomplete="email"></label>
+          <button class="primary" type="submit"><%= t('auth.sendLink') %></button>
+        </form>
+        <p class="small mute"><a href="/login"><%= t('auth.backToLogin') %></a></p>
+      <% } %>
+    </div>
+  </main>
+</div>
+</body>
+</html>

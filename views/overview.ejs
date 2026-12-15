@@ -24,6 +24,24 @@
   </div>
 </section>
 
+<% if (budget) { %>
+<section class="card">
+  <div class="card-head" style="padding-bottom:6px">
+    <div><h2><%= t('ov.budgetTitle', { month: F.monthLong(budget.month) }) %></h2><p class="sub"><%= t('ov.budgetSub', { spent: F.rp(budget.totals.spent), amount: F.rp(budget.totals.amount), n: budget.daysLeft }) %></p></div>
+    <a class="btn sm" href="/budgets"><%= t('ov.budgetAll') %></a>
+  </div>
+  <div class="budgets compact">
+    <% for (const b of budget.rows.slice(0, 4)) { %>
+      <a class="budget" href="/budgets">
+        <div class="budget-top"><span class="budget-name"><%= b.name %></span><span class="pill status-<%= b.status %>"><%= t('bud.' + b.status) %></span></div>
+        <div class="meter <%= b.status %>"><span style="width:<%= Math.min(100, b.pct * 100).toFixed(1) %>%"></span></div>
+        <div class="budget-figs small"><span class="num"><%= F.short(b.spent) %> / <%= F.short(b.amount) %></span><span class="num mute"><%= F.pct(b.pct * 100) %></span></div>
+      </a>
+    <% } %>
+  </div>
+</section>
+<% } %>
+
 <section class="card">
   <div class="card-head">
     <div><h2><%= t('ov.cashflow') %></h2><p class="sub"><%= t('ov.cashflowSub') %></p></div>

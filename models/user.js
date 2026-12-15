@@ -8,6 +8,9 @@ module.exports = (sequelize, DataTypes) => {
       User.hasMany(models.Account);
       User.hasMany(models.Category);
       User.hasMany(models.Transaction);
+      User.hasMany(models.Transfer);
+      User.hasMany(models.Budget);
+      User.hasMany(models.Goal);
     }
 
     checkPassword(plain) {
@@ -43,6 +46,8 @@ module.exports = (sequelize, DataTypes) => {
       validate: { len: { args: [0, 80], msg: 'val.nameLength' } },
     },
     role: { type: DataTypes.STRING, defaultValue: 'user' },
+    resetTokenHash: DataTypes.STRING(64),
+    resetTokenExpires: DataTypes.DATE,
   }, {
     sequelize,
     modelName: 'User',

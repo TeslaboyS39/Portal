@@ -1,0 +1,124 @@
+<%
+  const newFill = JSON.stringify({ action: '/goals', title: t('goal.new'), name: '', target: '', saved: '', deadline: '', delHidden: true });
+  const fmtDays = (d) => d > 60 ? t('goal.monthsLeft', { n: Math.round(d / 30.44) }) : t('goal.daysLeft', { n: d });
+%>
+<%- include('partials/top', { sub: t('goal.sub') }) %>
+
+<div class="toolbar">
+  <p class="mute">
+    <% if (goals.length) { %><%= t('goal.summary', { saved: F.rp(totals.saved), target: F.rp(totals.target) }) %><% } %>
+  </p>
+  <button type="button" data-open="#dlg-goal" data-fill="<%= newFill %>"><%- icon('plus') %><%= t('goal.new') %></button>
+</div>
+
+<% if (!goals.length) { %>
+  <section class="card">
+    <div class="empty">
+      <h2><%= t('goal.emptyTitle') %></h2>
+      <p><%= t('goal.emptyText') %></p>
+      <div class="actions"><button type="button" class="primary" data-open="#dlg-goal" data-fill="<%= newFill %>"><%- icon('plus') %><%= t('goal.new') %></button></div>
+    </div>
+  </section>
+<% } else { %>
+
+<% if (needed > 0 || avgMonths) { %>
+<section class="card">
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-label"><%= t('goal.neededTitle') %></div>
+      <div class="kpi-value"><%= needed > 0 ? F.rp(needed) : '—' %></div>
+      <div class="kpi-note"><%= t('goal.neededNote') %></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label"><%= t('goal.avgNetTitle') %></div>
+      <div class="kpi-value <%= avgNet < 0 ? 'out' : '' %>"><%= avgMonths ? F.rp(avgNet) : '—' %></div>
+      <div class="kpi-note"><%= avgMonths ? t('goal.avgNetNote', { n: avgMonths }) : t('goal.avgNetNone') %></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label"><%= t('goal.fit') %></div>
+      <div class="kpi-value"><%= !avgMonths || needed <= 0 ? '—' : avgNet >= needed ? t('goal.fitYes') : t('goal.fitNo') %></div>
+      <div class="kpi-note"><%= !avgMonths || needed <= 0 ? '' : avgNet >= needed ? t('goal.fitYesNote', { amount: F.rp(avgNet - needed) }) : t('goal.fitNoNote', { amount: F.rp(needed - Math.max(0, avgNet)) }) %></div>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<div class="goals">
+  <% for (const g of goals) { %>
+    <section class="card goal <%= g.done ? 'done' : '' %>">
+      <div class="acct-head">
+        <div>
+          <div class="acct-name"><%= g.name %></div>
+          <div class="acct-no">
+            <% if (g.done) { %><span class="pill status-ok"><%= t('goal.reached') %></span>
+            <% } else if (g.late) { %><span class="pill status-over"><%= t('goal.late') %></span>
+            <% } else if (g.deadline) { %><%= t('goal.by', { date: F.dateShort(new Date(g.deadline + 'T00:00')) }) %> · <%= fmtDays(g.daysLeft) %>
+            <% } else { %><%= t('goal.noDeadline') %><% } %>
+          </div>
+        </div>
+        <button type="button" class="ghost sm" aria-label="<%= t('common.edit', { name: g.name }) %>" data-open="#dlg-goal" data-fill="<%= JSON.stringify({ action: `/goals/${g.id}`, delAction: `/goals/${g.id}/delete`, title: t('common.edit', { name: g.name }), name: g.name, target: F.num(g.target), saved: F.num(g.saved), deadline: g.deadline || '', delHidden: false }) %>"><%- icon('edit') %></button>
+      </div>
+      <div class="ring-row">
+        <svg class="ring" viewBox="0 0 44 44" role="img" aria-label="<%= F.pct(g.pct * 100) %>">
+          <circle cx="22" cy="22" r="18" class="ring-track"/>
+          <circle cx="22" cy="22" r="18" class="ring-fill" pathLength="100" stroke-dasharray="<%= (g.pct * 100).toFixed(1) %> 100"/>
+          <text x="22" y="22" dominant-baseline="central" text-anchor="middle"><%= Math.floor(g.pct * 100) %>%</text>
+        </svg>
+        <div>
+          <div class="acct-bal"><%= F.rp(g.saved) %></div>
+          <div class="small mute"><%= t('goal.of', { amount: F.rp(g.target) }) %></div>
+        </div>
+      </div>
+      <div class="acct-rows">
+        <div><span><%= t('goal.leftLabel') %></span><b><%= F.rp(g.left) %></b></div>
+        <% if (g.perMonth > 0) { %><div><span><%= t('goal.perMonth') %></span><b><%= F.rp(g.perMonth) %></b></div><% } %>
+        <% if (!g.done && !g.deadline && avgNet > 0) { %><div><span><%= t('goal.eta') %></span><b><%= t('goal.etaValue', { n: Math.max(1, Math.ceil(g.left / avgNet)) }) %></b></div><% } %>
+      </div>
+      <div class="goal-actions">
+        <button type="button" class="sm" data-open="#dlg-money" data-fill="<%= JSON.stringify({ action: `/goals/${g.id}/money`, title: t('goal.addTo', { name: g.name }), dir: 'add', amount: '', btn: t('goal.add') }) %>"><%- icon('plus') %><%= t('goal.add') %></button>
+        <% if (g.saved > 0) { %><button type="button" class="sm ghost" data-open="#dlg-money" data-fill="<%= JSON.stringify({ action: `/goals/${g.id}/money`, title: t('goal.takeFrom', { name: g.name }), dir: 'take', amount: '', btn: t('goal.take') }) %>"><%- icon('minus') %><%= t('goal.take') %></button><% } %>
+      </div>
+    </section>
+  <% } %>
+</div>
+<p class="note"><%= t('goal.envelopeNote') %></p>
+<% } %>
+
+<dialog id="dlg-goal" aria-labelledby="goal-title">
+  <form method="post" data-field="action">
+    <input type="hidden" name="back" value="<%= originalUrl %>">
+    <div class="dlg-head"><h2 id="goal-title" data-field="title"><%= t('goal.new') %></h2></div>
+    <div class="dlg-body">
+      <label class="field"><%= t('goal.name') %><input name="name" data-field="name" required maxlength="80" placeholder="<%= t('goal.namePh') %>" autocomplete="off"></label>
+      <div class="row-2">
+        <label class="field"><%= t('goal.target') %><input name="target" data-field="target" inputmode="decimal" placeholder="10jt" required autocomplete="off"></label>
+        <label class="field"><%= t('goal.savedSoFar') %> <span class="field-hint"><%= t('common.optional') %></span><input name="saved" data-field="saved" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+      </div>
+      <label class="field"><%= t('goal.deadline') %> <span class="field-hint"><%= t('common.optional') %></span><input name="deadline" data-field="deadline" type="date"></label>
+    </div>
+    <div class="dlg-foot" style="justify-content:flex-end"><button type="button" data-close><%= t('common.cancel') %></button><button class="primary" type="submit"><%= t('common.save') %></button></div>
+  </form>
+  <form method="post" data-field="delAction" class="dlg-body danger-zone" id="goal-del">
+    <input type="hidden" name="back" value="<%= originalUrl %>">
+    <div><button type="submit" class="danger sm" data-confirm="<%= t('goal.deleteConfirm') %>"><%= t('goal.delete') %></button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-money" aria-labelledby="money-title">
+  <form method="post" data-field="action">
+    <input type="hidden" name="back" value="<%= originalUrl %>">
+    <input type="hidden" name="dir" data-field="dir">
+    <div class="dlg-head"><h2 id="money-title" data-field="title"></h2></div>
+    <div class="dlg-body">
+      <label class="field"><%= t('tx.amount') %><input name="amount" data-field="amount" class="amount-input" inputmode="decimal" placeholder="0" required autocomplete="off"></label>
+    </div>
+    <div class="dlg-foot" style="justify-content:flex-end"><button type="button" data-close><%= t('common.cancel') %></button><button class="primary" type="submit" data-field="btn"></button></div>
+  </form>
+</dialog>
+<script>
+  document.getElementById('dlg-goal').addEventListener('filled', (e) => {
+    document.getElementById('goal-del').hidden = !!e.detail.delHidden;
+  });
+</script>
+
+<%- include('partials/bottom') %>

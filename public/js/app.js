@@ -188,7 +188,7 @@
     const mode = a.dataset.themeSet;
     document.documentElement.dataset.theme = mode;
     document.cookie = `theme=${mode}; path=/; max-age=31536000; samesite=lax`;
-    $('[data-theme-set]').forEach((x) => x.setAttribute('aria-current', String(x.dataset.themeSet === mode)));
+    $$('[data-theme-set]').forEach((x) => x.setAttribute('aria-current', String(x.dataset.themeSet === mode)));
   });
 
   /* ---------- flash toast ---------- */

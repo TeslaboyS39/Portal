@@ -1,16 +1,22 @@
 const { pageContext } = require('./context');
 const A = require('../services/analytics');
+const { Budget } = require('../models');
+const { budgetReport } = require('../services/budgets');
+const { monthKey } = require('../helpers/format');
 
 class DashboardController {
   static async overview(req, res, next) {
     try {
       const ctx = await pageContext(req);
       const empty = !ctx.L.tx.length;
+      const budgets = empty ? [] : await Budget.findAll({ where: { UserId: req.user.id }, raw: true });
+      const budget = budgets.length ? budgetReport(ctx.L, budgets, monthKey(new Date())) : null;
       res.render('overview', {
         title: req.t('nav.overview'),
         active: 'overview',
         ...ctx,
         empty,
+        budget,
         data: empty ? null : A.overview(ctx.L, ctx.P, ctx.group, req),
       });
     } catch (e) {

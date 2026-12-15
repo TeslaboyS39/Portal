@@ -4,7 +4,7 @@
   <aside class="side">
     <a class="brand" href="/"><span class="brand-mark"><%- icon('mark') %></span><span class="brand-name">Portal</span></a>
     <nav class="nav" aria-label="<%= t('nav.main') %>">
-      <% for (const key of ['overview', 'analytics', 'transactions', 'categories', 'accounts']) { %>
+      <% for (const key of ['overview', 'analytics', 'transactions', 'budgets', 'goals', 'categories', 'accounts']) { %>
         <a href="<%= key === 'overview' ? '/' : '/' + key %>" <%- active === key ? 'aria-current="page"' : '' %>><%- icon(key) %><span><%= t('nav.' + key) %></span></a>
       <% } %>
       <div class="nav-label"><%= t('nav.data') %></div>

@@ -2,7 +2,10 @@
 
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
   <p class="mute"><%= t('acc.total') %> <b class="num" style="color:var(--ink)"><%= F.rp(L.balance) %></b> · <%= t('acc.count', { n: accounts.length }) %></p>
+  <div style="display:flex;gap:8px">
+  <% if (accounts.length > 1) { %><button type="button" data-open="#dlg-trf" data-fill="<%= JSON.stringify({ action: '/transfers', title: t('trf.new'), FromAccountId: accounts[0].id, ToAccountId: accounts[1].id, amount: '', date: F.localInput(new Date()), note: '', delHidden: true }) %>"><%- icon('transfer') %><%= t('trf.new') %></button><% } %>
   <button type="button" data-open="#dlg-acc" data-fill="<%= JSON.stringify({ action: '/accounts', title: t('acc.new'), name: '', accountNumber: '', initialBalance: '', delHidden: true }) %>"><%- icon('plus') %><%= t('acc.new') %></button>
+  </div>
 </div>
 
 <div class="accounts">
@@ -10,7 +13,7 @@
     <section class="card acct">
       <div class="acct-head">
         <div><div class="acct-name"><%= a.name %></div><div class="acct-no"><%= a.accountNumber || t('acc.noNumber') %></div></div>
-        <button type="button" class="ghost sm" aria-label="<%= t('common.edit', { name: a.name }) %>" data-open="#dlg-acc" data-fill="<%= JSON.stringify({ action: `/accounts/${a.id}`, delAction: `/accounts/${a.id}/delete`, id: a.id, title: t('common.edit', { name: a.name }), name: a.name, accountNumber: a.accountNumber || '', initialBalance: F.num(a.initialBalance), delHidden: accounts.length < 2, count: a.n }) %>"><%- icon('edit') %></button>
+        <button type="button" class="ghost sm" aria-label="<%= t('common.edit', { name: a.name }) %>" data-open="#dlg-acc" data-fill="<%= JSON.stringify({ action: `/accounts/${a.id}`, delAction: `/accounts/${a.id}/delete`, id: a.id, title: t('common.edit', { name: a.name }), name: a.name, accountNumber: a.accountNumber || '', initialBalance: F.num(a.initialBalance), delHidden: accounts.length < 2, count: a.n, transfers: a.tn }) %>"><%- icon('edit') %></button>
       </div>
       <div>
         <div class="stat-label"><%= t('acc.balance') %></div>
@@ -19,6 +22,7 @@
       <div class="acct-rows">
         <div><span><%= t('acc.in', { period: F.periodLabel(P.months) }) %></span><b class="in"><%= F.short(a.i) %></b></div>
         <div><span><%= t('acc.out', { period: F.periodLabel(P.months) }) %></span><b><%= F.short(a.o) %></b></div>
+        <% if (a.tf) { %><div><span><%= t('acc.transfers', { period: F.periodLabel(P.months) }) %></span><b class="<%= a.tf > 0 ? 'in' : '' %>"><%= a.tf > 0 ? '+' : F.MINUS %><%= F.short(Math.abs(a.tf)) %></b></div><% } %>
         <div><span><%= t('acc.initial') %></span><b><%= F.rp(a.initialBalance) %></b></div>
         <div><span><%= t('acc.txs') %></span><b><%= F.num(a.n) %></b></div>
       </div>
@@ -26,6 +30,51 @@
     </section>
   <% } %>
 </div>
+
+<% if (accounts.length > 1) { %>
+<section class="card">
+  <div class="card-head" style="padding-bottom:6px">
+    <div><h2><%= t('trf.listTitle') %></h2><p class="sub"><%= t('trf.listSub', { period: F.periodLabel(P.months) }) %></p></div>
+  </div>
+  <% if (!transfers.length) { %>
+    <p class="card-body note"><%= t('trf.none') %></p>
+  <% } else { %>
+    <div class="transfers">
+      <% for (const tr of transfers.slice(0, 50)) { %>
+        <button type="button" class="trf" data-open="#dlg-trf" data-fill="<%= JSON.stringify({ action: `/transfers/${tr.id}`, delAction: `/transfers/${tr.id}/delete`, title: t('trf.edit'), FromAccountId: tr.from, ToAccountId: tr.to, amount: F.num(tr.v), date: F.localInput(tr.dt), note: tr.n, delHidden: false }) %>">
+          <span class="tx-icon"><%- icon('transfer') %></span>
+          <span class="tx-main"><span class="tx-title"><%= tr.fromName %> → <%= tr.toName %></span><span class="tx-meta"><%= F.dateShort(tr.dt) %><%= tr.n ? ' · ' + tr.n : '' %></span></span>
+          <span class="tx-amt"><%= F.rp(tr.v) %></span>
+        </button>
+      <% } %>
+    </div>
+    <% if (transfers.length > 50) { %><p class="card-foot"><%= t('trf.more', { n: transfers.length - 50 }) %></p><% } %>
+  <% } %>
+</section>
+
+<dialog id="dlg-trf" aria-labelledby="trf-title">
+  <form method="post" data-field="action" id="trf-form">
+    <input type="hidden" name="back" value="<%= originalUrl %>">
+    <div class="dlg-head"><h2 id="trf-title" data-field="title"><%= t('trf.new') %></h2></div>
+    <div class="dlg-body">
+      <label class="field"><%= t('tx.amount') %><input name="amount" data-field="amount" class="amount-input" inputmode="decimal" placeholder="0" required autocomplete="off"></label>
+      <div class="row-2">
+        <label class="field"><%= t('trf.from') %><select name="FromAccountId" data-field="FromAccountId" id="trf-from"><% for (const a of accounts) { %><option value="<%= a.id %>"><%= a.name %></option><% } %></select></label>
+        <label class="field"><%= t('trf.to') %><select name="ToAccountId" data-field="ToAccountId" id="trf-to"><% for (const a of accounts) { %><option value="<%= a.id %>"><%= a.name %></option><% } %></select></label>
+      </div>
+      <p class="field-hint bad" id="trf-same" hidden><%= t('val.transferSame') %></p>
+      <label class="field"><%= t('tx.date') %><input name="date" data-field="date" type="datetime-local" required></label>
+      <label class="field"><%= t('tx.note') %> <span class="field-hint"><%= t('common.optional') %></span><input name="note" data-field="note" maxlength="500" autocomplete="off"></label>
+      <p class="note"><%= t('trf.hint') %></p>
+    </div>
+    <div class="dlg-foot" style="justify-content:flex-end"><button type="button" data-close><%= t('common.cancel') %></button><button class="primary" type="submit"><%= t('common.save') %></button></div>
+  </form>
+  <form method="post" data-field="delAction" class="dlg-body danger-zone" id="trf-del">
+    <input type="hidden" name="back" value="<%= originalUrl %>">
+    <div><button type="submit" class="danger sm" data-confirm="<%= t('trf.deleteConfirm') %>"><%= t('trf.delete') %></button></div>
+  </form>
+</dialog>
+<% } %>
 
 <dialog id="dlg-acc" aria-labelledby="acc-title">
   <form method="post" data-field="action">
@@ -49,7 +98,7 @@
 </dialog>
 <script>
   (() => {
-    const T = <%- JSON.stringify({ used: t('acc.usedBy'), usedOne: t('acc.usedBy', { n: 1 }), unused: t('acc.unused') }).replace(/</g, '\\u003c') %>;
+    const T = <%- JSON.stringify({ used: t('acc.usedBy'), usedOne: t('acc.usedBy', { n: 1 }), unused: t('acc.unused'), trf: t('acc.transfersMove') }).replace(/</g, '\\u003c') %>;
     document.getElementById('dlg-acc').addEventListener('filled', (e) => {
       const v = e.detail;
       document.getElementById('acc-del-zone').hidden = !!v.delHidden;
@@ -58,10 +107,20 @@
       let first = null;
       for (const o of move.options) { o.hidden = o.disabled = +o.value === v.id; if (!o.hidden && !first) first = o; }
       if (first) move.value = first.value;
-      document.getElementById('acc-move-wrap').hidden = !v.count;
-      move.disabled = !v.count;
-      document.getElementById('acc-del-info').textContent = v.count ? (v.count === 1 ? T.usedOne : T.used.replace('{n}', v.count)) : T.unused;
+      const anyUse = v.count + (v.transfers || 0);
+      document.getElementById('acc-move-wrap').hidden = !anyUse;
+      move.disabled = !anyUse;
+      document.getElementById('acc-del-info').textContent = (v.count ? (v.count === 1 ? T.usedOne : T.used.replace('{n}', v.count)) : v.transfers ? '' : T.unused) + (v.transfers ? ' ' + T.trf.replace('{n}', v.transfers) : '');
     });
+    const trf = document.getElementById('dlg-trf');
+    if (trf) {
+      const from = document.getElementById('trf-from'), to = document.getElementById('trf-to'), same = document.getElementById('trf-same');
+      const check = () => { same.hidden = from.value !== to.value; return same.hidden; };
+      from.addEventListener('change', check);
+      to.addEventListener('change', check);
+      document.getElementById('trf-form').addEventListener('submit', (e) => { if (!check()) e.preventDefault(); });
+      trf.addEventListener('filled', (e) => { document.getElementById('trf-del').hidden = !!e.detail.delHidden; check(); });
+    }
   })();
 </script>
 

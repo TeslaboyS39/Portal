@@ -9,7 +9,7 @@
       <form method="post" action="/login">
         <% if (error) { %><p class="alert" role="alert"><%= error %></p><% } %>
         <label class="field"><%= t('auth.email') %><input name="email" type="email" value="<%= email %>" required autofocus autocomplete="email"></label>
-        <label class="field"><%= t('auth.password') %><input name="password" type="password" required autocomplete="current-password"></label>
+        <label class="field"><span class="field-row"><%= t('auth.password') %><a class="small" href="/forgot"><%= t('auth.forgotLink') %></a></span><input name="password" type="password" required autocomplete="current-password"></label>
         <button class="primary" type="submit"><%= t('auth.signIn') %></button>
       </form>
     </div>
